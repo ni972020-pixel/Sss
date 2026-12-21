@@ -74,7 +74,6 @@
   .invite-btn { background: #5865F2; color: #fff; border: none; padding: 5px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: 600; flex-shrink: 0; }
   .invite-btn:disabled { background: #4e5058; cursor: not-allowed; }
   .unread-badge { background: #ed4245; color: #fff; border-radius: 10px; font-size: 10px; padding: 1px 6px; font-weight: 700; margin-left: 4px; }
-  .typing-badge { font-size: 10px; color: #23a55a; font-style: italic; }
   .sidebar-footer { padding: 10px 12px; border-top: 1px solid #1e1f22; background: #232428; display: flex; flex-direction: column; gap: 6px; }
   .me-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .me-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -233,12 +232,10 @@
       <div class="tab active" id="tabUsers">Люди</div>
       <div class="tab" id="tabChannels">Каналы</div>
     </div>
-
     <div id="usersPane" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div class="sidebar-section">Все пользователи</div>
       <div class="user-list" id="userList"></div>
     </div>
-
     <div id="channelsPane" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div class="sidebar-section">
         Каналы
@@ -246,7 +243,6 @@
       </div>
       <div class="user-list" id="channelList"></div>
     </div>
-
     <div class="sidebar-footer">
       <div class="me-row">
         <div>
@@ -270,7 +266,6 @@
     </div>
     <div class="main-content" id="mainContent">
       <div class="empty" id="emptyText">Кликни на игрока слева, чтобы открыть чат, или зайди в канал</div>
-
       <div id="voicePanel" class="voice-panel hidden">
         <h3 id="voiceTitle">🔊 Голосовой канал</h3>
         <div class="participants" id="participants"></div>
@@ -278,7 +273,6 @@
           <button class="btn-danger" id="btnHangup">Завершить</button>
         </div>
       </div>
-
       <div id="chatPanel" class="hidden">
         <div class="chat-header">
           <span class="name" id="chatWithName">—</span>
@@ -297,7 +291,6 @@
           <button id="btnSend">➤</button>
         </div>
       </div>
-
       <div id="channelView" class="channel-view hidden">
         <div class="channel-header">
           <div>
@@ -471,14 +464,12 @@ let incomingData = null;
 let ringtoneCtx = null, ringtoneInterval = null;
 let typingTimeout = null;
 let unsubChat = null, unsubTyping = null;
-let unsubMessages = null;
 let unsubChannelPosts = null;
 let unsubComments = null;
 let currentPostId = null, currentPostChannel = null;
 let currentProfileUser = null;
 let unreadCounts = {};
 let lastMessageTs = {};
-let loginInProgress = false;
 
 const iceServers = {
   iceServers: [
@@ -506,22 +497,6 @@ function fmtLastSeen(ts) {
   const sameDay = d.toDateString() === now.toDateString();
   if (sameDay) return 'был(а) в ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   return 'был(а) ' + d.toLocaleDateString([], {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-}
-function nowMin() { return Math.floor(Date.now() / 60000); }
-
-// ===== ЗВУК УВЕДОМЛЕНИЯ =====
-let notifCtx = null;
-function playNotifSound() {
-  try {
-    if (!notifCtx) notifCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = notifCtx.createOscillator(), g = notifCtx.createGain();
-    o.type = 'sine'; o.frequency.value = 740;
-    g.gain.setValueAtTime(0.001, notifCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.08, notifCtx.currentTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, notifCtx.currentTime + 0.25);
-    o.connect(g); g.connect(notifCtx.destination);
-    o.start(); o.stop(notifCtx.currentTime + 0.3);
-  } catch(_) {}
 }
 
 // ===== РИНГТОН =====
@@ -596,23 +571,26 @@ $('btnLogin').onclick = async () => {
 };
 
 async function loginSuccess(username, displayName, code, isAdmin) {
-  if (loginInProgress) return;
-  loginInProgress = true;
   me = { username, displayName, code, isAdmin };
   localStorage.setItem('dcUser', username);
+
+  // Сначала переключаем экраны — гарантированно
   authScreen.classList.add('hidden');
   appScreen.classList.remove('hidden');
+
   meName.textContent = displayName;
   meHandle.textContent = '@' + username + (isAdmin ? ' 🛡' : '');
   myCodeEl.textContent = code;
   $('settingsCode').textContent = code;
   if (isAdmin) $('btnAdmin').classList.remove('hidden');
 
-  await set(ref(db, `users/${username}/online`), true);
-  await set(ref(db, `users/${username}/lastSeen`), Date.now());
-  onDisconnect(ref(db, `users/${username}/online`)).set(false);
-  onDisconnect(ref(db, `users/${username}/lastSeen`)).set(Date.now());
-  onDisconnect(ref(db, `users/${username}/inCall`)).set(false);
+  try {
+    await set(ref(db, `users/${username}/online`), true);
+    await set(ref(db, `users/${username}/lastSeen`), Date.now());
+    onDisconnect(ref(db, `users/${username}/online`)).set(false);
+    onDisconnect(ref(db, `users/${username}/lastSeen`)).set(Date.now());
+    onDisconnect(ref(db, `users/${username}/inCall`)).set(false);
+  } catch(e) { console.warn('db online err', e); }
 
   loadUsers();
   loadChannels();
@@ -633,18 +611,14 @@ $('btnLogout').onclick = async () => {
 
 window.addEventListener('load', async () => {
   const saved = localStorage.getItem('dcUser');
-  if (saved && !loginInProgress) {
-    try {
-      const snap = await get(ref(db, `users/${saved}`));
-      if (snap.exists()) {
-        const d = snap.val();
-        if (!d.banned) {
-          loginInProgress = true;
-          loginSuccess(saved, d.displayName, d.code, !!d.isAdmin);
-        }
-      }
-    } catch(_) {}
-  }
+  if (!saved) return;
+  try {
+    const snap = await get(ref(db, `users/${saved}`));
+    if (snap.exists()) {
+      const d = snap.val();
+      if (!d.banned) loginSuccess(saved, d.displayName, d.code, !!d.isAdmin);
+    }
+  } catch(_) {}
 });
 
 // ===== USERS =====
@@ -699,7 +673,6 @@ function renderUsers() {
     info.appendChild(hd);
     left.appendChild(info);
 
-    // typing badge
     if (unreadCounts[username]) {
       const ub = document.createElement('span');
       ub.className = 'unread-badge';
@@ -801,7 +774,6 @@ function openChat(username) {
   loadMessages(username);
   listenTyping(username);
   set(ref(db, `typing/${chatId(me.username, username)}/${me.username}`), false);
-  // mark read
   const cid = chatId(me.username, username);
   const q = query(ref(db, `chats/${cid}`), orderByChild('ts'), limitToLast(50));
   get(q).then(snap => {
@@ -853,7 +825,6 @@ function renderMessage(m) {
   time.textContent = fmtTime(m.ts) + (m.edited ? ' (изменено)' : '');
   div.appendChild(time);
 
-  // Реакции
   const reactions = m.reactions || {};
   if (Object.keys(reactions).length) {
     const rbox = document.createElement('div');
@@ -877,7 +848,6 @@ function renderMessage(m) {
     div.appendChild(rbox);
   }
 
-  // Статус
   if (m.from === me.username) {
     const st = document.createElement('div');
     st.className = 'msg-status' + (m.read ? ' read' : '');
@@ -885,7 +855,6 @@ function renderMessage(m) {
     div.appendChild(st);
   }
 
-  // Действия (удалить / редактировать / реакции)
   if (m.from === me.username) {
     const del = document.createElement('button');
     del.className = 'del-btn'; del.textContent = '×';
@@ -906,7 +875,6 @@ function renderMessage(m) {
     div.appendChild(edit);
   }
 
-  // Кнопка реакций (при наведении)
   const react = document.createElement('button');
   react.className = 'edit-btn';
   react.style.right = '38px';
@@ -997,7 +965,7 @@ $('btnClearHistory').onclick = async () => {
   await remove(ref(db, `chats/${cid}`));
 };
 
-// ===== ЗВОНКИ (ИСПРАВЛЕНО) =====
+// ===== ЗВОНКИ =====
 function listenIncomingCalls() {
   onChildAdded(ref(db, 'calls'), async (snap) => {
     const call = snap.val();
@@ -1156,7 +1124,6 @@ async function listenCall(callId, peerNick) {
   });
 }
 
-// ===== VOICE UI =====
 function showVoicePanel(title) {
   voiceTitle.textContent = '🔊 ' + title;
   voicePanel.classList.remove('hidden');
