@@ -3,239 +3,317 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Discord + Channels</title>
+<title>WiYou</title>
 <style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #141414;
+    --panel2: #1c1c1c;
+    --panel3: #242424;
+    --panel4: #2e2e2e;
+    --border: #2e2e2e;
+    --text: #f5f5f5;
+    --muted: #9a9a9a;
+    --accent: #ffffff;
+    --accent-dark: #d9d9d9;
+    --danger: #8a8a8a;
+    --danger-hover: #555;
+    --radius: 10px;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%; height: 100dvh;
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: #1e1f22; color: #fff; overflow: hidden;
+    background: var(--bg); color: var(--text); overflow: hidden;
   }
   .hidden { display: none !important; }
-  button, .user-item, .channel-item, .post, .modal-card, .msg, .comment, .reaction {
-    transition: background .15s, transform .1s, opacity .2s, box-shadow .2s;
-  }
-  button:active { transform: scale(0.97); }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes pulse { from { box-shadow: 0 10px 50px rgba(0,0,0,.6); } to { box-shadow: 0 10px 70px rgba(88,101,242,.6); } }
 
+  button, .user-item, .channel-item, .post, .modal-card, .msg, .comment,
+  .profile-card, .auth-card, .incoming-card, .comments-card, .reaction,
+  .tab, .hdr-btn, .invite-btn, .copy-btn, .logout-btn, .news-card {
+    transition: background .2s ease, color .2s ease, transform .15s ease,
+                opacity .25s ease, box-shadow .25s ease, border-color .2s ease;
+  }
+  button:hover { filter: brightness(1.15); }
+  button:active { transform: scale(.97); }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,255,255,.18); } to { box-shadow: 0 0 0 18px rgba(255,255,255,0); } }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+  /* AUTH */
   #authScreen {
     display: flex; align-items: center; justify-content: center;
     height: 100dvh; padding: 16px;
-    background: linear-gradient(135deg, #5865F2, #202225);
-    overflow-y: auto; animation: fadeIn .3s;
+    background: radial-gradient(circle at top, #1c1c1c 0%, #0a0a0a 70%);
+    overflow-y: auto; animation: fadeIn .35s ease;
   }
   .auth-card {
-    background: #313338; padding: 24px; border-radius: 12px;
+    background: var(--panel); padding: 26px; border-radius: 14px;
     width: 100%; max-width: 400px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    animation: slideUp .3s;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,.65);
+    animation: scaleIn .35s ease;
   }
-  .auth-card h2 { margin: 0 0 16px; text-align: center; }
+  .auth-card h2 { margin: 0 0 6px; text-align: center; letter-spacing: .5px; }
+  .auth-brand { text-align: center; font-size: 26px; font-weight: 800; margin-bottom: 4px; letter-spacing: 1px; }
+  .auth-sub { text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 18px; }
   .auth-card input {
-    width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 6px;
-    border: none; background: #1e1f22; color: #fff; font-size: 14px;
+    width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 14px;
   }
+  .auth-card input:focus { outline: none; border-color: var(--accent); }
   .auth-card button {
-    width: 100%; padding: 11px; margin-bottom: 8px; border-radius: 6px;
+    width: 100%; padding: 11px; margin-bottom: 8px; border-radius: 8px;
     border: none; cursor: pointer; font-weight: 600; font-size: 14px;
   }
-  .btn-primary { background: #5865F2; color: #fff; }
-  .btn-secondary { background: #4e5058; color: #fff; }
-  .err { color: #ed4245; font-size: 13px; white-space: pre-wrap; margin-top: 8px; }
-  .hint { color: #949ba4; font-size: 11px; margin-bottom: 10px; }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-secondary { background: var(--panel3); color: var(--text); }
+  .auth-switch { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .auth-switch span { color: var(--accent); cursor: pointer; font-weight: 600; text-decoration: underline; }
+  .err { color: #f0f0f0; font-size: 13px; white-space: pre-wrap; margin-top: 8px; text-align: center; }
+  .hint { color: var(--muted); font-size: 11px; margin-bottom: 10px; text-align: center; }
+  .auth-page { animation: slideUp .3s ease; }
 
-  #appScreen { display: grid; height: 100dvh; width: 100%; grid-template-columns: 300px 1fr; }
+  #authScreen.auth-shake { animation: shake .35s ease; }
+
+  /* APP */
+  #appScreen { display: grid; height: 100dvh; width: 100%; grid-template-columns: 300px 1fr; animation: fadeIn .3s ease; }
   @media (max-width: 820px) {
     #appScreen { grid-template-columns: 1fr; }
-    .sidebar { position: absolute; z-index: 30; width: 88%; max-width: 340px; height: 100dvh; transform: translateX(-100%); transition: transform .25s ease; }
+    .sidebar { position: absolute; z-index: 30; width: 88%; max-width: 340px; height: 100dvh; transform: translateX(-100%); transition: transform .28s ease; }
     .sidebar.open { transform: translateX(0); }
     .main-header { padding-left: 56px !important; }
     .menu-btn { display: block !important; }
   }
 
-  .sidebar { background: #2b2d31; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  .sidebar-header { padding: 12px 14px; font-weight: 700; font-size: 15px; border-bottom: 1px solid #1e1f22; background: #313338; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .tabs { display: flex; background: #232428; }
-  .tab { flex: 1; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; color: #949ba4; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
-  .tab.active { color: #fff; border-bottom-color: #5865F2; }
-  .sidebar-section { padding: 8px 12px; font-size: 11px; color: #949ba4; text-transform: uppercase; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-  .plus-btn { background: #5865F2; color: #fff; border: none; border-radius: 4px; font-size: 11px; padding: 2px 7px; cursor: pointer; }
+  .sidebar { background: var(--panel); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; border-right: 1px solid var(--border); }
+  .sidebar-header { padding: 12px 14px; font-weight: 700; font-size: 15px; border-bottom: 1px solid var(--border); background: var(--panel2); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .tabs { display: flex; background: var(--panel2); border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .sidebar-section { padding: 8px 12px; font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .plus-btn { background: var(--accent); color: #000; border: none; border-radius: 6px; font-size: 11px; padding: 3px 8px; cursor: pointer; font-weight: 700; }
   .user-list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
-  .user-item { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: 6px; margin-bottom: 4px; gap: 6px; animation: fadeIn .2s; }
-  .user-item:hover { background: #35373c; }
+  .user-item { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: 8px; margin-bottom: 5px; gap: 6px; animation: fadeIn .25s ease; }
+  .user-item:hover { background: var(--panel3); }
   .user-left { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; flex: 1; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--panel3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
   .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-  .user-handle { font-size: 11px; color: #949ba4; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .dot.online { background: #23a55a; }
-  .dot.offline { background: #747f8d; }
-  .invite-btn { background: #5865F2; color: #fff; border: none; padding: 5px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: 600; flex-shrink: 0; }
-  .invite-btn:disabled { background: #4e5058; cursor: not-allowed; }
-  .unread-badge { background: #ed4245; color: #fff; border-radius: 10px; font-size: 10px; padding: 1px 6px; font-weight: 700; margin-left: 4px; }
-  .sidebar-footer { padding: 10px 12px; border-top: 1px solid #1e1f22; background: #232428; display: flex; flex-direction: column; gap: 6px; }
+  .user-handle { font-size: 11px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot.online { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.7); }
+  .dot.offline { background: #555; }
+  .invite-btn { background: var(--accent); color: #000; border: none; padding: 5px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700; flex-shrink: 0; }
+  .invite-btn:disabled { background: var(--panel3); color: var(--muted); cursor: not-allowed; }
+  .unread-badge { background: var(--accent); color: #000; border-radius: 10px; font-size: 10px; padding: 1px 6px; font-weight: 800; margin-left: 4px; }
+  .sidebar-footer { padding: 10px 12px; border-top: 1px solid var(--border); background: var(--panel2); display: flex; flex-direction: column; gap: 6px; }
   .me-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .me-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-  .me-handle { font-size: 11px; color: #949ba4; }
-  .logout-btn { background: #ed4245; color: #fff; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; flex-shrink: 0; }
-  .my-code { font-size: 11px; color: #949ba4; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .my-code b { color: #b5bac1; font-family: monospace; }
-  .copy-btn { background: #4e5058; color: #fff; border: none; padding: 3px 6px; border-radius: 4px; font-size: 10px; cursor: pointer; }
+  .me-handle { font-size: 11px; color: var(--muted); }
+  .logout-btn { background: var(--panel3); color: var(--text); border: none; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .my-code { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .my-code b { color: #d0d0d0; font-family: monospace; }
+  .copy-btn { background: var(--panel3); color: var(--text); border: none; padding: 3px 6px; border-radius: 5px; font-size: 10px; cursor: pointer; }
 
-  .main { display: flex; flex-direction: column; background: #313338; height: 100dvh; min-width: 0; }
-  .main-header { padding: 12px 14px; border-bottom: 1px solid #1e1f22; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
-  .menu-btn { display: none; background: #4e5058; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; font-size: 16px; cursor: pointer; position: absolute; left: 10px; }
+  .main { display: flex; flex-direction: column; background: var(--bg); height: 100dvh; min-width: 0; }
+  .main-header { padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; background: var(--panel); }
+  .menu-btn { display: none; background: var(--panel3); color: var(--text); border: none; padding: 6px 10px; border-radius: 6px; font-size: 16px; cursor: pointer; position: absolute; left: 10px; }
   .main-content { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; }
 
-  .voice-panel { background: #2b2d31; border-radius: 8px; padding: 14px; margin-bottom: 12px; animation: slideUp .2s; }
-  .voice-panel h3 { margin: 0 0 10px; color: #23a55a; font-size: 15px; }
+  .voice-panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; animation: slideUp .25s ease; }
+  .voice-panel h3 { margin: 0 0 10px; color: var(--text); font-size: 15px; }
   .participants { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-  .participant { background: #1e1f22; padding: 10px; border-radius: 6px; }
+  .participant { background: var(--panel2); padding: 10px; border-radius: 8px; }
   .call-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .call-actions button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; color: #fff; font-size: 13px; }
-  .btn-danger { background: #ed4245; }
-  .empty { color: #949ba4; text-align: center; margin-top: 60px; }
+  .call-actions button { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; color: #000; font-size: 13px; background: var(--accent); }
+  .empty { color: var(--muted); text-align: center; margin-top: 60px; animation: fadeIn .4s ease; }
 
   #incomingModal, .modal {
     position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.75); padding: 16px; overflow-y: auto; animation: fadeIn .2s;
+    background: rgba(0,0,0,.8); padding: 16px; overflow-y: auto; animation: fadeIn .22s ease;
   }
   .incoming-card {
-    background: #313338; padding: 26px; border-radius: 14px; max-width: 360px; width: 100%;
-    text-align: center; animation: pulse 1.2s infinite alternate;
-    box-shadow: 0 10px 50px rgba(0,0,0,.6);
+    background: var(--panel); padding: 26px; border-radius: 14px; max-width: 360px; width: 100%;
+    text-align: center; animation: pulse 1.2s infinite, scaleIn .25s ease;
+    border: 1px solid var(--border);
   }
-  .incoming-card h3 { margin: 0 0 8px; font-size: 15px; color: #b5bac1; }
-  .incoming-card .caller { font-size: 22px; font-weight: 700; margin: 8px 0 20px; word-break: break-all; }
+  .incoming-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+  .incoming-card .caller { font-size: 22px; font-weight: 800; margin: 8px 0 20px; word-break: break-all; }
   .incoming-actions { display: flex; gap: 10px; justify-content: center; }
-  .incoming-actions button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; color: #fff; }
+  .incoming-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 14px; }
+  .incoming-actions .accept { background: var(--accent); color: #000; }
+  .incoming-actions .decline { background: var(--panel3); color: var(--text); }
 
   .modal-card {
-    background: #313338; padding: 20px; border-radius: 12px; max-width: 460px; width: 100%;
-    max-height: 90dvh; overflow-y: auto; animation: slideUp .2s;
+    background: var(--panel); padding: 20px; border-radius: 14px; max-width: 460px; width: 100%;
+    max-height: 90dvh; overflow-y: auto; animation: scaleIn .25s ease;
+    border: 1px solid var(--border);
   }
   .modal-card h3 { margin: 0 0 12px; }
-  .modal-card label { display: block; font-size: 12px; color: #949ba4; margin-bottom: 4px; margin-top: 8px; }
+  .modal-card label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
   .modal-card input, .modal-card textarea {
-    width: 100%; padding: 10px; border-radius: 6px; border: none;
-    background: #1e1f22; color: #fff; margin-bottom: 8px; font-size: 14px;
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); margin-bottom: 8px; font-size: 14px;
   }
   .modal-card textarea { resize: vertical; min-height: 70px; }
-  .modal-card button { width: 100%; padding: 10px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; color: #fff; margin-bottom: 8px; }
-  .code-box { display: flex; justify-content: space-between; align-items: center; background: #1e1f22; padding: 10px; border-radius: 6px; margin-bottom: 10px; }
-  .code-box b { font-family: monospace; font-size: 16px; color: #5865F2; }
-  .code-box button { width: auto; padding: 6px 10px; margin: 0; font-size: 12px; background: #5865F2; }
+  .modal-card button { width: 100%; padding: 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; color: #000; margin-bottom: 8px; background: var(--accent); }
+  .modal-card button.sec { background: var(--panel3); color: var(--text); }
+  .code-box { display: flex; justify-content: space-between; align-items: center; background: var(--panel2); padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border); }
+  .code-box b { font-family: monospace; font-size: 16px; color: #fff; }
+  .code-box button { width: auto; padding: 6px 10px; margin: 0; font-size: 12px; }
 
-  #chatPanel { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #2b2d31; border-radius: 8px; overflow: hidden; animation: slideUp .2s; }
-  .chat-header { padding: 10px 12px; background: #313338; border-bottom: 1px solid #1e1f22; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #chatPanel { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; animation: slideUp .25s ease; }
+  .chat-header { padding: 10px 12px; background: var(--panel2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .chat-header .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; cursor: pointer; }
-  .chat-header button { background: #4e5058; color: #fff; border: none; padding: 6px 9px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 600; }
-  .chat-header button.block { background: #ed4245; }
+  .chat-header button { background: var(--panel3); color: var(--text); border: none; padding: 6px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700; }
+  .chat-header button.block { background: #f0f0f0; color: #000; }
   .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; background: #40444b; font-size: 14px; word-break: break-word; align-self: flex-start; position: relative; animation: fadeIn .15s; }
-  .msg.me { background: #5865F2; align-self: flex-end; }
+  .msg { max-width: 82%; padding: 8px 11px; border-radius: 14px; background: var(--panel3); font-size: 14px; word-break: break-word; align-self: flex-start; position: relative; animation: fadeIn .18s ease; }
+  .msg.me { background: var(--accent); color: #000; align-self: flex-end; }
   .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; }
   .msg audio { width: 220px; margin-top: 4px; }
   .msg .time { font-size: 10px; opacity: .6; margin-top: 3px; }
-  .msg .del-btn { position: absolute; top: -6px; right: -6px; background: #ed4245; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; line-height: 18px; opacity: 0; transition: opacity .15s; }
+  .msg .del-btn { position: absolute; top: -6px; right: -6px; background: #f0f0f0; color: #000; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; line-height: 18px; opacity: 0; transition: opacity .15s; }
   .msg:hover .del-btn { opacity: 1; }
-  .msg .edit-btn { position: absolute; top: -6px; right: 16px; background: #4e5058; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+  .msg .edit-btn { position: absolute; top: -6px; right: 16px; background: var(--panel4); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s; }
   .msg:hover .edit-btn { opacity: 1; }
-  .msg-status { font-size: 10px; margin-top: 2px; text-align: right; opacity: .8; }
-  .msg-status.read { color: #60a5fa; }
+  .msg-status { font-size: 10px; margin-top: 2px; text-align: right; opacity: .7; }
+  .msg-status.read { color: #000; opacity: 1; font-weight: 700; }
+  .msg.me .msg-status.read { color: #222; }
   .reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-  .reaction { background: #2b2d31; border-radius: 10px; padding: 1px 6px; font-size: 12px; cursor: pointer; border: 1px solid transparent; }
-  .reaction.mine { border-color: #5865F2; }
-  .reaction-picker { position: absolute; bottom: 100%; left: 0; background: #232428; border-radius: 8px; padding: 4px; display: flex; gap: 2px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  .reaction { background: var(--panel2); border-radius: 10px; padding: 1px 6px; font-size: 12px; cursor: pointer; border: 1px solid transparent; }
+  .reaction.mine { border-color: var(--accent); }
+  .reaction-picker { position: absolute; bottom: 100%; left: 0; background: var(--panel2); border-radius: 8px; padding: 4px; display: flex; gap: 2px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,.5); border: 1px solid var(--border); }
   .reaction-picker span { cursor: pointer; font-size: 16px; padding: 2px 4px; border-radius: 4px; }
-  .reaction-picker span:hover { background: #40444b; }
-  .typing { color: #949ba4; font-size: 12px; padding: 4px 12px; font-style: italic; height: 22px; }
-  .chat-input-row { display: flex; padding: 8px; gap: 6px; background: #313338; border-top: 1px solid #1e1f22; align-items: center; }
-  .chat-input-row input[type=text] { flex: 1; padding: 10px; border-radius: 6px; border: none; background: #1e1f22; color: #fff; font-size: 14px; min-width: 0; }
-  .chat-input-row button, .chat-input-row label { background: #4e5058; color: #fff; border: none; padding: 10px 11px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; flex-shrink: 0; }
-  .chat-input-row label { background: #5865F2; }
+  .reaction-picker span:hover { background: var(--panel4); }
+  .typing { color: var(--muted); font-size: 12px; padding: 4px 12px; font-style: italic; height: 22px; }
+  .chat-input-row { display: flex; padding: 8px; gap: 6px; background: var(--panel2); border-top: 1px solid var(--border); align-items: center; }
+  .chat-input-row input[type=text] { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 14px; min-width: 0; }
+  .chat-input-row button, .chat-input-row label { background: var(--accent); color: #000; border: none; padding: 10px 11px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; flex-shrink: 0; }
   .chat-input-row input[type=file] { display: none; }
 
-  .channel-item { padding: 8px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; display: flex; align-items: center; gap: 8px; animation: fadeIn .2s; }
-  .channel-item:hover { background: #35373c; }
-  .channel-avatar { width: 34px; height: 34px; border-radius: 50%; background: #5865F2; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .channel-item { padding: 8px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; display: flex; align-items: center; gap: 8px; animation: fadeIn .22s ease; }
+  .channel-item:hover { background: var(--panel3); }
+  .channel-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--panel3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
   .channel-info { min-width: 0; flex: 1; }
   .channel-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .channel-sub { font-size: 11px; color: #949ba4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .channel-view { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #2b2d31; border-radius: 8px; overflow: hidden; animation: slideUp .2s; }
-  .channel-header { padding: 10px 12px; background: #313338; border-bottom: 1px solid #1e1f22; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .channel-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .channel-view { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; animation: slideUp .25s ease; }
+  .channel-header { padding: 10px 12px; background: var(--panel2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .channel-header .title { font-weight: 700; }
   .channel-posts { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .post { background: #1e1f22; border-radius: 10px; padding: 12px; cursor: pointer; animation: fadeIn .2s; }
-  .post:hover { background: #23252a; }
+  .post { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; animation: fadeIn .22s ease; }
+  .post:hover { background: var(--panel3); }
   .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .post-author { font-weight: 700; font-size: 13px; color: #5865F2; cursor: pointer; }
+  .post-author { font-weight: 700; font-size: 13px; color: #fff; cursor: pointer; }
   .post-text { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
   .post-file { max-width: 100%; border-radius: 8px; margin-top: 6px; }
-  .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #949ba4; }
-  .badge { display: inline-block; background: #e67e22; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+  .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .badge { display: inline-block; background: var(--accent); color: #000; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-left: 6px; vertical-align: middle; }
+
+  /* NEWS */
+  .news-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; animation: fadeIn .25s ease; }
+  .news-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .news-desc { font-size: 14px; color: #d5d5d5; white-space: pre-wrap; word-break: break-word; }
+  .news-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .news-reactions { display: flex; gap: 8px; margin-top: 10px; }
+  .news-reaction {
+    background: var(--panel3); border: 1px solid var(--border); border-radius: 20px;
+    padding: 4px 12px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text);
+  }
+  .news-reaction.mine { background: var(--accent); color: #000; border-color: var(--accent); }
 
   .comments-card {
-    background: #313338; padding: 18px; border-radius: 12px; max-width: 500px; width: 100%;
-    max-height: 85dvh; display: flex; flex-direction: column; animation: slideUp .2s;
+    background: var(--panel); padding: 18px; border-radius: 14px; max-width: 500px; width: 100%;
+    max-height: 85dvh; display: flex; flex-direction: column; animation: scaleIn .25s ease;
+    border: 1px solid var(--border);
   }
   .comments-card h3 { margin: 0 0 10px; }
   .comments-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; min-height: 80px; }
-  .comment { background: #1e1f22; padding: 8px 10px; border-radius: 8px; font-size: 13px; position: relative; animation: fadeIn .15s; }
-  .comment-author { font-weight: 700; color: #b5bac1; font-size: 12px; cursor: pointer; }
-  .comment .del-btn { position: absolute; top: 4px; right: 4px; background: transparent; border: none; color: #949ba4; cursor: pointer; font-size: 12px; }
+  .comment { background: var(--panel2); padding: 8px 10px; border-radius: 8px; font-size: 13px; position: relative; animation: fadeIn .18s ease; }
+  .comment-author { font-weight: 700; color: #d0d0d0; font-size: 12px; cursor: pointer; }
+  .comment .del-btn { position: absolute; top: 4px; right: 4px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 12px; }
   .comment-input-row { display: flex; gap: 6px; }
-  .comment-input-row input { flex: 1; padding: 8px; border-radius: 6px; border: none; background: #1e1f22; color: #fff; font-size: 13px; }
-  .comment-input-row button { background: #5865F2; color: #fff; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .comment-input-row input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; }
+  .comment-input-row button { background: var(--accent); color: #000; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
 
-  .profile-card { background: #313338; padding: 20px; border-radius: 12px; max-width: 400px; width: 100%; animation: slideUp .2s; }
-  .profile-card h3 { margin: 0 0 6px; }
-  .profile-card .handle { color: #949ba4; font-size: 13px; margin-bottom: 4px; }
-  .profile-card .last-seen { color: #949ba4; font-size: 12px; margin-bottom: 14px; }
-  .profile-card button { width: 100%; padding: 10px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; color: #fff; margin-bottom: 8px; }
+  .profile-card {
+    background: var(--panel); padding: 22px; border-radius: 14px; max-width: 420px; width: 100%;
+    animation: scaleIn .25s ease; border: 1px solid var(--border);
+  }
+  .profile-card h3 { margin: 0 0 4px; }
+  .profile-card .handle { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .profile-card .last-seen { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .profile-card .bio { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 13px; color: #e0e0e0; margin-bottom: 14px; white-space: pre-wrap; min-height: 44px; }
+  .profile-card button { width: 100%; padding: 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; color: #000; margin-bottom: 8px; background: var(--accent); }
+  .profile-card button.sec { background: var(--panel3); color: var(--text); }
+  .profile-card button.danger { background: var(--panel4); color: #fff; border: 1px solid #444; }
   .mute-options { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-  .mute-options button { background: #4e5058; }
-  .mute-options button.active { background: #e67e22; }
+  .mute-options button { background: var(--panel3); color: var(--text); }
+  .mute-options button.active { background: var(--accent); color: #000; }
 
-  .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px; background: #1e1f22; border-radius: 6px; margin-bottom: 6px; }
-  .admin-row button { width: auto; padding: 4px 8px; font-size: 11px; margin: 0; background: #ed4245; }
-  .admin-row button.mute { background: #e67e22; }
-  .admin-row button.unmute { background: #23a55a; }
+  .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+  .admin-row button { width: auto; padding: 4px 8px; font-size: 11px; margin: 0; background: var(--panel3); color: var(--text); }
 </style>
 </head>
 <body>
 
+<!-- AUTH -->
 <div id="authScreen">
   <div class="auth-card">
-    <h2>🎙️ Discord + Channels</h2>
-    <input id="regDisplayName" placeholder="Отображаемое имя" autocomplete="off" />
-    <input id="regUsername" placeholder="@username (уникальный)" autocomplete="off" />
-    <input id="regPassword" type="password" placeholder="Пароль" />
-    <div class="hint">@username: a-z, 0-9, _ , без пробелов</div>
-    <button class="btn-primary" id="btnRegister">Зарегистрироваться</button>
-    <hr style="border-color:#1e1f22; margin:12px 0;" />
-    <input id="loginUsername" placeholder="@username" autocomplete="off" />
-    <input id="loginPassword" type="password" placeholder="Пароль" />
-    <button class="btn-secondary" id="btnLogin">Войти</button>
+    <div class="auth-brand">WiYou</div>
+    <div class="auth-sub">голос · чаты · каналы · новости</div>
+
+    <!-- Вход -->
+    <div id="loginPage" class="auth-page">
+      <h2>Вход</h2>
+      <input id="loginUsername" placeholder="@username" autocomplete="off" />
+      <input id="loginPassword" type="password" placeholder="Пароль" />
+      <button class="btn-primary" id="btnLogin">Войти</button>
+      <div class="auth-switch">Нету аккаунта? <span id="goRegister">Зарегистрироваться</span></div>
+    </div>
+
+    <!-- Регистрация -->
+    <div id="registerPage" class="auth-page hidden">
+      <h2>Регистрация</h2>
+      <input id="regDisplayName" placeholder="Отображаемое имя" autocomplete="off" />
+      <input id="regUsername" placeholder="@username (уникальный)" autocomplete="off" />
+      <input id="regPassword" type="password" placeholder="Пароль" />
+      <div class="hint">@username: a-z, 0-9, _ , без пробелов</div>
+      <button class="btn-primary" id="btnRegister">Зарегистрироваться</button>
+      <div class="auth-switch">Есть аккаунт? <span id="goLogin">Зайти</span></div>
+    </div>
+
     <div class="err" id="authError"></div>
   </div>
 </div>
 
+<!-- APP -->
 <div id="appScreen" class="hidden">
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <span>🎮 Меню</span>
-      <button class="hdr-btn" id="btnSettings" style="padding:4px 8px;">⚙️</button>
+      <span>WiYou</span>
+      <button class="hdr-btn sec" id="btnSettings" style="padding:4px 8px;">⚙️</button>
     </div>
     <div class="tabs">
       <div class="tab active" id="tabUsers">Люди</div>
       <div class="tab" id="tabChannels">Каналы</div>
+      <div class="tab" id="tabNews">Новости</div>
     </div>
+
     <div id="usersPane" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div class="sidebar-section">Все пользователи</div>
       <div class="user-list" id="userList"></div>
     </div>
+
     <div id="channelsPane" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div class="sidebar-section">
         Каналы
@@ -243,6 +321,15 @@
       </div>
       <div class="user-list" id="channelList"></div>
     </div>
+
+    <div id="newsPane" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="sidebar-section">
+        Новости
+        <button class="plus-btn hidden" id="btnCreateNews">+ Создать</button>
+      </div>
+      <div class="user-list" id="newsList"></div>
+    </div>
+
     <div class="sidebar-footer">
       <div class="me-row">
         <div>
@@ -261,11 +348,12 @@
   <div class="main">
     <div class="main-header">
       <button class="menu-btn" id="menuBtn">☰</button>
-      <span id="mainTitle">Выбери игрока или канал</span>
-      <button class="hdr-btn admin hidden" id="btnAdmin" style="background:#e67e22">🛡 Админ</button>
+      <span id="mainTitle">WiYou</span>
+      <button class="hdr-btn hidden" id="btnAdmin" style="background:#fff;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">🛡 Админ</button>
     </div>
     <div class="main-content" id="mainContent">
-      <div class="empty" id="emptyText">Кликни на игрока слева, чтобы открыть чат, или зайди в канал</div>
+      <div class="empty" id="emptyText">Кликни на игрока слева, чтобы открыть чат, или зайди в канал / новости</div>
+
       <div id="voicePanel" class="voice-panel hidden">
         <h3 id="voiceTitle">🔊 Голосовой канал</h3>
         <div class="participants" id="participants"></div>
@@ -273,6 +361,7 @@
           <button class="btn-danger" id="btnHangup">Завершить</button>
         </div>
       </div>
+
       <div id="chatPanel" class="hidden">
         <div class="chat-header">
           <span class="name" id="chatWithName">—</span>
@@ -291,16 +380,17 @@
           <button id="btnSend">➤</button>
         </div>
       </div>
+
       <div id="channelView" class="channel-view hidden">
         <div class="channel-header">
           <div>
             <div class="title" id="channelTitle">—</div>
-            <div style="font-size:11px;color:#949ba4;" id="channelSub">—</div>
+            <div style="font-size:11px;color:var(--muted);" id="channelSub">—</div>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <button class="hdr-btn" id="btnChannelSettings">⚙️ Настройки</button>
-            <button class="hdr-btn" id="btnChannelInvite" style="background:#5865F2">👥 Доступ</button>
-            <button class="hdr-btn" id="btnChannelLeave">Выйти</button>
+            <button class="hdr-btn sec" id="btnChannelSettings">⚙️ Настройки</button>
+            <button class="hdr-btn sec" id="btnChannelInvite">👥 Доступ</button>
+            <button class="hdr-btn sec" id="btnChannelLeave">Выйти</button>
           </div>
         </div>
         <div class="channel-posts" id="channelPosts"></div>
@@ -311,21 +401,38 @@
           <button id="btnPostSend">Опубликовать</button>
         </div>
       </div>
+
+      <div id="newsView" class="channel-view hidden">
+        <div class="channel-header">
+          <div>
+            <div class="title" id="newsTitle">📰 Новости</div>
+            <div style="font-size:11px;color:var(--muted);">Только @pavel может публиковать новости</div>
+          </div>
+        </div>
+        <div class="channel-posts" id="newsPosts"></div>
+        <div class="chat-input-row hidden" id="newsPostRow">
+          <input type="text" id="newsPostTitle" placeholder="Заголовок новости..." />
+          <input type="text" id="newsPostDesc" placeholder="Описание..." />
+          <button id="btnNewsSend">Опубликовать</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- INCOMING -->
 <div id="incomingModal" class="modal hidden">
   <div class="incoming-card">
     <h3 id="incomingType">Входящий звонок</h3>
     <div class="caller" id="incomingCaller">—</div>
     <div class="incoming-actions">
-      <button style="background:#ed4245" id="btnDecline">Отклонить</button>
-      <button style="background:#23a55a" id="btnAccept">Принять</button>
+      <button class="decline" id="btnDecline">Отклонить</button>
+      <button class="accept" id="btnAccept">Принять</button>
     </div>
   </div>
 </div>
 
+<!-- SETTINGS -->
 <div id="settingsModal" class="modal hidden">
   <div class="modal-card">
     <h3>⚙️ Настройки</h3>
@@ -336,11 +443,29 @@
     </div>
     <label>Пригласить по коду</label>
     <input id="inviteCodeInput" placeholder="Например: ssd-2" />
-    <button style="background:#5865F2" id="btnInviteByCode">Позвонить по коду</button>
-    <button style="background:#4e5058" id="btnCloseSettings">Закрыть</button>
+    <button id="btnInviteByCode">Позвонить по коду</button>
+    <button class="sec" id="btnCloseSettings">Закрыть</button>
   </div>
 </div>
 
+<!-- MY PROFILE -->
+<div id="myProfileModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>👤 Мой профиль</h3>
+    <label>Отображаемое имя</label>
+    <input id="myDisplayName" />
+    <label>@username</label>
+    <input id="myUsername" />
+    <label>Описание аккаунта</label>
+    <textarea id="myBio"></textarea>
+    <label>Новый пароль (оставь пустым, если не менять)</label>
+    <input id="myNewPassword" type="password" />
+    <button id="btnSaveProfile">Сохранить</button>
+    <button class="sec" id="btnCloseMyProfile">Закрыть</button>
+  </div>
+</div>
+
+<!-- CREATE CHANNEL -->
 <div id="createChannelModal" class="modal hidden">
   <div class="modal-card">
     <h3>📢 Создать канал</h3>
@@ -354,11 +479,12 @@
       <input type="checkbox" id="chPrivate" style="width:auto;" />
       Приватный (только по приглашению)
     </label>
-    <button style="background:#5865F2" id="btnCreateChannelSubmit">Создать</button>
-    <button style="background:#4e5058" id="btnCreateChannelCancel">Отмена</button>
+    <button id="btnCreateChannelSubmit">Создать</button>
+    <button class="sec" id="btnCreateChannelCancel">Отмена</button>
   </div>
 </div>
 
+<!-- CHANNEL SETTINGS -->
 <div id="channelSettingsModal" class="modal hidden">
   <div class="modal-card">
     <h3>⚙️ Настройки канала</h3>
@@ -366,22 +492,24 @@
     <input id="csName" />
     <label>Описание</label>
     <textarea id="csDesc"></textarea>
-    <button style="background:#5865F2" id="btnChannelSettingsSave">Сохранить</button>
-    <button style="background:#4e5058" id="btnChannelSettingsClose">Закрыть</button>
+    <button id="btnChannelSettingsSave">Сохранить</button>
+    <button class="sec" id="btnChannelSettingsClose">Закрыть</button>
   </div>
 </div>
 
+<!-- CHANNEL ACCESS -->
 <div id="channelAccessModal" class="modal hidden">
   <div class="modal-card">
     <h3>👥 Доступ к каналу</h3>
     <div id="accessList"></div>
     <label>Добавить по @username</label>
     <input id="accessUsername" placeholder="username" />
-    <button style="background:#5865F2" id="btnAccessAdd">Добавить</button>
-    <button style="background:#4e5058" id="btnAccessClose">Закрыть</button>
+    <button id="btnAccessAdd">Добавить</button>
+    <button class="sec" id="btnAccessClose">Закрыть</button>
   </div>
 </div>
 
+<!-- COMMENTS -->
 <div id="commentsModal" class="modal hidden">
   <div class="comments-card">
     <h3>💬 Комментарии</h3>
@@ -390,18 +518,21 @@
       <input id="commentInput" placeholder="Комментарий..." />
       <button id="btnCommentSend">➤</button>
     </div>
-    <button style="background:#4e5058;margin-top:8px" id="btnCommentsClose">Закрыть</button>
+    <button class="sec" style="margin-top:8px" id="btnCommentsClose">Закрыть</button>
   </div>
 </div>
 
+<!-- PROFILE -->
 <div id="profileModal" class="modal hidden">
   <div class="profile-card">
     <h3 id="profileName">—</h3>
     <div class="handle" id="profileHandle">—</div>
     <div class="last-seen" id="profileLastSeen"></div>
-    <button id="btnProfileBlock" style="background:#ed4245">Заблокировать</button>
+    <div class="bio" id="profileBio">—</div>
+
+    <button id="btnProfileBlock" class="sec">Заблокировать</button>
     <div id="profileMuteSection">
-      <label style="font-size:12px;color:#949ba4;">Мут пользователю:</label>
+      <label style="font-size:12px;color:var(--muted);">Мут пользователю:</label>
       <div class="mute-options">
         <button data-min="50">50 минут</button>
         <button data-min="60">1 час</button>
@@ -409,15 +540,31 @@
         <button data-min="forever">Навсегда</button>
       </div>
     </div>
-    <button id="btnProfileClose" style="background:#4e5058;margin-top:10px;">Закрыть</button>
+
+    <button id="btnProfileDeleteAccount" class="danger hidden" style="margin-top:10px;">Удалить аккаунт</button>
+    <button id="btnProfileClose" class="sec" style="margin-top:10px;">Закрыть</button>
   </div>
 </div>
 
+<!-- ADMIN -->
 <div id="adminModal" class="modal hidden">
   <div class="modal-card">
     <h3>🛡 Панель администратора</h3>
     <div id="adminList"></div>
-    <button style="background:#4e5058" id="btnAdminClose">Закрыть</button>
+    <button class="sec" id="btnAdminClose">Закрыть</button>
+  </div>
+</div>
+
+<!-- CREATE NEWS -->
+<div id="createNewsModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>📰 Создать новость</h3>
+    <label>Заголовок</label>
+    <input id="newsTitleInput" />
+    <label>Описание</label>
+    <textarea id="newsDescInput"></textarea>
+    <button id="btnNewsCreate">Опубликовать</button>
+    <button class="sec" id="btnNewsCancel">Отмена</button>
   </div>
 </div>
 
@@ -437,16 +584,18 @@ const db = getDatabase(app);
 
 const $ = id => document.getElementById(id);
 const authScreen = $('authScreen'), appScreen = $('appScreen');
+const loginPage = $('loginPage'), registerPage = $('registerPage');
 const regDisplayName = $('regDisplayName'), regUsername = $('regUsername'), regPassword = $('regPassword');
 const loginUsername = $('loginUsername'), loginPassword = $('loginPassword');
 const authError = $('authError');
-const userList = $('userList'), channelList = $('channelList');
+const userList = $('userList'), channelList = $('channelList'), newsList = $('newsList');
 const meName = $('meName'), meHandle = $('meHandle'), myCodeEl = $('myCode');
 const sidebar = $('sidebar'), menuBtn = $('menuBtn');
 const emptyText = $('emptyText'), voicePanel = $('voicePanel'), voiceTitle = $('voiceTitle'), participantsEl = $('participants');
 const chatPanel = $('chatPanel'), chatWithName = $('chatWithName'), messagesEl = $('messages'), msgInput = $('msgInput'), fileInput = $('fileInput');
 const typingIndicator = $('typingIndicator');
 const channelView = $('channelView'), channelTitle = $('channelTitle'), channelSub = $('channelSub'), channelPosts = $('channelPosts'), postInput = $('postInput'), postFileInput = $('postFileInput');
+const newsView = $('newsView'), newsPosts = $('newsPosts');
 const incomingModal = $('incomingModal'), incomingCaller = $('incomingCaller'), incomingType = $('incomingType');
 const settingsModal = $('settingsModal'), mainTitle = $('mainTitle');
 
@@ -466,11 +615,13 @@ let typingTimeout = null;
 let unsubChat = null, unsubTyping = null;
 let unsubChannelPosts = null;
 let unsubComments = null;
+let unsubNews = null;
 let currentPostId = null, currentPostChannel = null;
 let currentProfileUser = null;
 let unreadCounts = {};
 let lastMessageTs = {};
 
+const GOD = 'pavel';
 const iceServers = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
@@ -498,8 +649,22 @@ function fmtLastSeen(ts) {
   if (sameDay) return 'был(а) в ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   return 'был(а) ' + d.toLocaleDateString([], {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
 }
+function isGod(nick) { return nick === GOD; }
 
-// ===== РИНГТОН =====
+// ===== ЗВУК =====
+let notifCtx = null;
+function playNotifSound() {
+  try {
+    if (!notifCtx) notifCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = notifCtx.createOscillator(), g = notifCtx.createGain();
+    o.type = 'sine'; o.frequency.value = 740;
+    g.gain.setValueAtTime(0.001, notifCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, notifCtx.currentTime + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, notifCtx.currentTime + 0.25);
+    o.connect(g); g.connect(notifCtx.destination);
+    o.start(); o.stop(notifCtx.currentTime + 0.3);
+  } catch(_) {}
+}
 function startRingtone() {
   try {
     ringtoneCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -528,7 +693,25 @@ function stopRingtone() {
   if (ringtoneCtx) { try { ringtoneCtx.close(); } catch(_){} ringtoneCtx = null; }
 }
 
-// ===== AUTH =====
+// ===== AUTH UI =====
+$('goRegister').onclick = () => {
+  loginPage.classList.add('hidden');
+  registerPage.classList.remove('hidden');
+  registerPage.style.animation = 'none';
+  void registerPage.offsetWidth;
+  registerPage.style.animation = 'slideUp .3s ease';
+  authError.textContent = '';
+};
+$('goLogin').onclick = () => {
+  registerPage.classList.add('hidden');
+  loginPage.classList.remove('hidden');
+  loginPage.style.animation = 'none';
+  void loginPage.offsetWidth;
+  loginPage.style.animation = 'slideUp .3s ease';
+  authError.textContent = '';
+};
+
+// ===== REGISTER =====
 $('btnRegister').onclick = async () => {
   authError.textContent = '';
   const displayName = regDisplayName.value.trim();
@@ -547,19 +730,29 @@ $('btnRegister').onclick = async () => {
     const isAdmin = (username === 'admin');
     await set(ref(db, `users/${username}`), {
       displayName, username, hash, code, online: true, createdAt: Date.now(),
-      lastSeen: Date.now(), blocked: {}, isAdmin, muted: false, banned: false, inCall: false
+      lastSeen: Date.now(), blocked: {}, isAdmin, muted: false, banned: false, inCall: false, bio: ''
     });
     await set(ref(db, `codes/${code}`), username);
     loginSuccess(username, displayName, code, isAdmin);
   } catch(e) { showError(e); }
 };
 
+// ===== LOGIN =====
 $('btnLogin').onclick = async () => {
   authError.textContent = '';
   const username = loginUsername.value.trim().toLowerCase();
   const pass = loginPassword.value;
   if (!username || !pass) return authError.textContent = 'Заполните поля';
   try {
+    // Проверка удалённого аккаунта
+    const deletedSnap = await get(ref(db, `deletedUsers/${username}`));
+    if (deletedSnap.exists()) {
+      // принудительно разлогин и сообщение на 7 секунд
+      localStorage.removeItem('dcUser');
+      authError.textContent = 'Ваш аккаунт был удалён';
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const snap = await get(ref(db, `users/${username}`));
     if (!snap.exists()) return authError.textContent = '@username не найден';
     const data = snap.val();
@@ -574,15 +767,15 @@ async function loginSuccess(username, displayName, code, isAdmin) {
   me = { username, displayName, code, isAdmin };
   localStorage.setItem('dcUser', username);
 
-  // Сначала переключаем экраны — гарантированно
   authScreen.classList.add('hidden');
   appScreen.classList.remove('hidden');
 
   meName.textContent = displayName;
-  meHandle.textContent = '@' + username + (isAdmin ? ' 🛡' : '');
+  meHandle.textContent = '@' + username + (isAdmin ? ' 🛡' : '') + (isGod(username) ? ' 👑' : '');
   myCodeEl.textContent = code;
   $('settingsCode').textContent = code;
-  if (isAdmin) $('btnAdmin').classList.remove('hidden');
+  if (isAdmin || isGod(username)) $('btnAdmin').classList.remove('hidden');
+  if (isGod(username)) $('btnCreateNews').classList.remove('hidden');
 
   try {
     await set(ref(db, `users/${username}/online`), true);
@@ -597,6 +790,8 @@ async function loginSuccess(username, displayName, code, isAdmin) {
   listenIncomingCalls();
   listenBlocked();
   loadUnread();
+  loadNews();
+  listenDeleted();
 }
 
 $('btnLogout').onclick = async () => {
@@ -613,6 +808,13 @@ window.addEventListener('load', async () => {
   const saved = localStorage.getItem('dcUser');
   if (!saved) return;
   try {
+    const deletedSnap = await get(ref(db, `deletedUsers/${saved}`));
+    if (deletedSnap.exists()) {
+      localStorage.removeItem('dcUser');
+      authError.textContent = 'Ваш аккаунт был удалён';
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const snap = await get(ref(db, `users/${saved}`));
     if (snap.exists()) {
       const d = snap.val();
@@ -620,6 +822,23 @@ window.addEventListener('load', async () => {
     }
   } catch(_) {}
 });
+
+// проверка, не удалили ли текущего пользователя, пока он онлайн
+function listenDeleted() {
+  if (!me) return;
+  onValue(ref(db, `deletedUsers/${me.username}`), (snap) => {
+    if (snap.exists()) {
+      localStorage.removeItem('dcUser');
+      authScreen.classList.remove('hidden');
+      appScreen.classList.add('hidden');
+      loginPage.classList.remove('hidden');
+      registerPage.classList.add('hidden');
+      authError.textContent = 'Ваш аккаунт был удалён';
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      hangupAll();
+    }
+  });
+}
 
 // ===== USERS =====
 function loadUsers() {
@@ -642,7 +861,7 @@ function renderUsers() {
   userList.innerHTML = '';
   const entries = Object.entries(usersCache).filter(([u]) => u !== me.username);
   if (!entries.length) {
-    userList.innerHTML = '<div style="padding:12px;color:#949ba4;font-size:12px;">Пока никого нет</div>';
+    userList.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:12px;">Пока никого нет</div>';
     return;
   }
   for (const [username, data] of entries) {
@@ -651,21 +870,29 @@ function renderUsers() {
     const iBlockedHim = !!myBlocked[username];
     const heBlockedMe = !!blockedMe[username];
     const muted = isMutedNow(data);
+    const god = isGod(username);
 
     const li = document.createElement('div');
     li.className = 'user-item';
 
     const left = document.createElement('div');
     left.className = 'user-left';
-    left.onclick = () => openChat(username);
+    left.onclick = () => openProfile(username);
+
     const dot = document.createElement('span');
     dot.className = 'dot ' + (online ? 'online' : 'offline');
     left.appendChild(dot);
+
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.textContent = '👤';
+    left.appendChild(av);
+
     const info = document.createElement('div');
     info.style.minWidth = '0';
     const nm = document.createElement('div');
     nm.className = 'user-name';
-    nm.textContent = (data.displayName || username) + (data.isAdmin ? ' 🛡' : '') + (muted ? ' 🔇' : '');
+    nm.textContent = (data.displayName || username) + (data.isAdmin ? ' 🛡' : '') + (muted ? ' 🔇' : '') + (god ? ' 👑' : '');
     info.appendChild(nm);
     const hd = document.createElement('div');
     hd.className = 'user-handle';
@@ -712,12 +939,20 @@ function listenBlocked() {
 }
 
 async function toggleBlock(username) {
+  if (isGod(username)) return alert('Нельзя заблокировать @pavel');
   if (myBlocked[username]) await remove(ref(db, `users/${me.username}/blocked/${username}`));
   else await set(ref(db, `users/${me.username}/blocked/${username}`), true);
 }
 function updateBlockButton() {
   const btn = $('btnBlockToggle');
   if (!currentChatWith) return;
+  if (isGod(currentChatWith)) {
+    btn.textContent = '👑 Бог';
+    btn.disabled = true;
+    btn.classList.remove('block');
+    return;
+  }
+  btn.disabled = false;
   if (myBlocked[currentChatWith]) {
     btn.textContent = 'Разблокировать';
     btn.classList.remove('block');
@@ -746,6 +981,7 @@ function loadUnread() {
         if (last.ts > prev) {
           counts[other] = (counts[other] || 0) + 1;
           lastMessageTs[other] = last.ts;
+          playNotifSound();
         }
       }
     }
@@ -758,10 +994,14 @@ function loadUnread() {
 function chatId(a,b) { return [a,b].sort().join('__'); }
 
 function openChat(username) {
+  if (isGod(username)) {
+    // можно, но нельзя блокировать
+  }
   currentChatWith = username;
   currentChannelId = null;
   chatPanel.classList.remove('hidden');
   channelView.classList.add('hidden');
+  newsView.classList.add('hidden');
   voicePanel.classList.add('hidden');
   emptyText.classList.add('hidden');
   const u = usersCache[username] || {};
@@ -817,7 +1057,7 @@ function renderMessage(m) {
       const a = document.createElement('audio'); a.src = m.file; a.controls = true; div.appendChild(a);
     } else {
       const a = document.createElement('a'); a.href = m.file; a.download = m.fileName || 'file';
-      a.textContent = '📎 ' + (m.fileName || 'файл'); a.style.color = '#fff'; div.appendChild(a);
+      a.textContent = '📎 ' + (m.fileName || 'файл'); a.style.color = 'inherit'; div.appendChild(a);
     }
   }
   const time = document.createElement('div');
@@ -1129,6 +1369,7 @@ function showVoicePanel(title) {
   voicePanel.classList.remove('hidden');
   chatPanel.classList.add('hidden');
   channelView.classList.add('hidden');
+  newsView.classList.add('hidden');
   emptyText.classList.add('hidden');
   renderParticipants();
 }
@@ -1137,7 +1378,7 @@ function renderParticipants() {
   participantsEl.innerHTML = '';
   const peers = Object.keys(peerConnections);
   if (!peers.length) {
-    participantsEl.innerHTML = '<div style="color:#949ba4;font-size:13px;">Ожидание участников...</div>';
+    participantsEl.innerHTML = '<div style="color:var(--muted);font-size:13px;">Ожидание участников...</div>';
     return;
   }
   for (const p of peers) {
@@ -1172,16 +1413,25 @@ $('btnCallFromChat').onclick = () => { if (currentChatWith) startCall(currentCha
 
 // ===== TABS =====
 $('tabUsers').onclick = () => {
-  $('tabUsers').classList.add('active'); $('tabChannels').classList.remove('active');
-  $('usersPane').classList.remove('hidden'); $('channelsPane').classList.add('hidden');
+  $('tabUsers').classList.add('active'); $('tabChannels').classList.remove('active'); $('tabNews').classList.remove('active');
+  $('usersPane').classList.remove('hidden'); $('channelsPane').classList.add('hidden'); $('newsPane').classList.add('hidden');
 };
 $('tabChannels').onclick = () => {
-  $('tabChannels').classList.add('active'); $('tabUsers').classList.remove('active');
-  $('channelsPane').classList.remove('hidden'); $('usersPane').classList.add('hidden');
+  $('tabChannels').classList.add('active'); $('tabUsers').classList.remove('active'); $('tabNews').classList.remove('active');
+  $('channelsPane').classList.remove('hidden'); $('usersPane').classList.add('hidden'); $('newsPane').classList.add('hidden');
+};
+$('tabNews').onclick = () => {
+  $('tabNews').classList.add('active'); $('tabUsers').classList.remove('active'); $('tabChannels').classList.remove('active');
+  $('newsPane').classList.remove('hidden'); $('usersPane').classList.add('hidden'); $('channelsPane').classList.add('hidden');
+  openNews();
 };
 
 // ===== SETTINGS =====
-$('btnSettings').onclick = () => { $('settingsCode').textContent = me.code; settingsModal.classList.remove('hidden'); };
+$('btnSettings').onclick = () => {
+  if (isGod(me.username) || me.isAdmin) $('btnAdmin').classList.remove('hidden');
+  $('settingsCode').textContent = me.code;
+  settingsModal.classList.remove('hidden');
+};
 $('btnCloseSettings').onclick = () => settingsModal.classList.add('hidden');
 $('btnCopyMyCode').onclick = () => { navigator.clipboard.writeText(me.code); $('btnCopyMyCode').textContent='✓'; setTimeout(()=>$('btnCopyMyCode').textContent='Копировать',1200); };
 $('btnCopySettingsCode').onclick = () => { navigator.clipboard.writeText(me.code); $('btnCopySettingsCode').textContent='✓'; setTimeout(()=>$('btnCopySettingsCode').textContent='Копировать',1200); };
@@ -1195,6 +1445,57 @@ $('btnInviteByCode').onclick = async () => {
   const u = await findUsernameByCode(code); if (!u) return alert('Не найден');
   if (u === me.username) return alert('Это твой код');
   settingsModal.classList.add('hidden'); startCall(u);
+};
+
+// ===== MY PROFILE =====
+$('meName').onclick = () => openMyProfile();
+$('btnCloseMyProfile').onclick = () => $('myProfileModal').classList.add('hidden');
+
+function openMyProfile() {
+  const u = usersCache[me.username] || {};
+  $('myDisplayName').value = u.displayName || me.displayName || '';
+  $('myUsername').value = me.username;
+  $('myBio').value = u.bio || '';
+  $('myNewPassword').value = '';
+  $('myProfileModal').classList.remove('hidden');
+}
+
+$('btnSaveProfile').onclick = async () => {
+  const newName = $('myDisplayName').value.trim();
+  const newUsername = $('myUsername').value.trim().toLowerCase();
+  const newBio = $('myBio').value.trim();
+  const newPass = $('myNewPassword').value;
+  if (!newName || !newUsername) return alert('Заполни имя и username');
+  if (!/^[a-z0-9_]{3,20}$/.test(newUsername)) return alert('username: 3-20 (a-z, 0-9, _)');
+  try {
+    if (newUsername !== me.username) {
+      const ex = await get(ref(db, `users/${newUsername}`));
+      if (ex.exists()) return alert('@username уже занят');
+      const oldData = (await get(ref(db, `users/${me.username}`))).val() || {};
+      await set(ref(db, `users/${newUsername}`), { ...oldData, username: newUsername, displayName: newName, bio: newBio });
+      if (newPass) {
+        const hash = await sha256(newPass);
+        await update(ref(db, `users/${newUsername}`), { hash });
+      }
+      // коды: перепривязать
+      if (oldData.code) {
+        await set(ref(db, `codes/${oldData.code}`), newUsername);
+      }
+      await remove(ref(db, `users/${me.username}`));
+      me.username = newUsername;
+      localStorage.setItem('dcUser', newUsername);
+      meName.textContent = newName;
+      meHandle.textContent = '@' + newUsername + (me.isAdmin ? ' 🛡' : '') + (isGod(newUsername) ? ' 👑' : '');
+    } else {
+      const upd = { displayName: newName, bio: newBio };
+      if (newPass) upd.hash = await sha256(newPass);
+      await update(ref(db, `users/${me.username}`), upd);
+      me.displayName = newName;
+      meName.textContent = newName;
+    }
+    $('myProfileModal').classList.add('hidden');
+    alert('Профиль сохранён');
+  } catch(e) { alert('Ошибка: ' + e.message); }
 };
 
 // ===== CHANNELS =====
@@ -1232,7 +1533,7 @@ function renderChannels() {
   channelList.innerHTML = '';
   const arr = Object.entries(channelsCache);
   if (!arr.length) {
-    channelList.innerHTML = '<div style="padding:12px;color:#949ba4;font-size:12px;">Каналов пока нет</div>';
+    channelList.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:12px;">Каналов пока нет</div>';
     return;
   }
   for (const [id, ch] of arr) {
@@ -1257,6 +1558,7 @@ async function openChannel(id) {
   currentChatWith = null;
   chatPanel.classList.add('hidden');
   voicePanel.classList.add('hidden');
+  newsView.classList.add('hidden');
   emptyText.classList.add('hidden');
   channelView.classList.remove('hidden');
   channelTitle.textContent = '👤 ' + ch.name;
@@ -1304,10 +1606,10 @@ function renderPost(p, channelId) {
   }
   author.onclick = (e) => { e.stopPropagation(); openProfile(p.author); };
   header.appendChild(author);
-  if (isChannelOwner || p.author === me.username) {
+  if (isChannelOwner || p.author === me.username || isGod(me.username)) {
     const del = document.createElement('button');
     del.textContent = '🗑';
-    del.style.cssText = 'background:transparent;color:#949ba4;border:none;cursor:pointer';
+    del.style.cssText = 'background:transparent;color:var(--muted);border:none;cursor:pointer';
     del.onclick = async (e) => {
       e.stopPropagation();
       if (confirm('Удалить пост?')) await remove(ref(db, `channels/${channelId}/posts/${p.id}`));
@@ -1342,7 +1644,7 @@ $('btnPostSend').onclick = async () => {
   if (!currentChannelId) return;
   const t = postInput.value.trim();
   const ch = channelsCache[currentChannelId];
-  if (ch.owner !== me.username) return alert('Только владелец может постить');
+  if (ch.owner !== me.username && !isGod(me.username)) return alert('Только владелец может постить');
   if (!t) return;
   postInput.value = '';
   await push(ref(db, `channels/${currentChannelId}/posts`), { author: me.username, text: t, ts: Date.now() });
@@ -1352,7 +1654,7 @@ postFileInput.addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;
   if (!currentChannelId) return;
   const ch = channelsCache[currentChannelId];
-  if (ch.owner !== me.username) return alert('Только владелец может постить');
+  if (ch.owner !== me.username && !isGod(me.username)) return alert('Только владелец может постить');
   const reader = new FileReader();
   reader.onload = async () => {
     await push(ref(db, `channels/${currentChannelId}/posts`), { author: me.username, file: reader.result, fileType: file.type, fileName: file.name, ts: Date.now() });
@@ -1386,7 +1688,7 @@ function loadComments() {
     const comments = snap.val() || {};
     const arr = Object.entries(comments).map(([k,v]) => ({id:k,...v})).sort((a,b)=>a.ts-b.ts);
     if (!arr.length) {
-      list.innerHTML = '<div style="color:#949ba4;font-size:12px;">Пока нет комментариев</div>';
+      list.innerHTML = '<div style="color:var(--muted);font-size:12px;">Пока нет комментариев</div>';
       return;
     }
     for (const c of arr) {
@@ -1405,7 +1707,7 @@ function loadComments() {
       const ct = document.createElement('div');
       ct.textContent = c.text;
       cd.appendChild(ct);
-      if (isChannelOwner || c.author === me.username) {
+      if (isChannelOwner || c.author === me.username || isGod(me.username)) {
         const del = document.createElement('button');
         del.className = 'del-btn'; del.textContent = '×';
         del.onclick = async () => await remove(ref(db, `channels/${currentPostChannel}/posts/${currentPostId}/comments/${c.id}`));
@@ -1421,9 +1723,9 @@ $('btnCommentSend').onclick = async () => {
   const input = $('commentInput');
   const t = input.value.trim(); if (!t) return;
   const meData = usersCache[me.username] || {};
-  if (isMutedNow(meData)) return alert('Ты в муте');
+  if (isMutedNow(meData) && !isGod(me.username)) return alert('Ты в муте');
   const ch = channelsCache[currentPostChannel] || {};
-  if (ch.bannedComments && ch.bannedComments[me.username]) return alert('Комментарии для тебя отключены');
+  if (ch.bannedComments && ch.bannedComments[me.username] && !isGod(me.username)) return alert('Комментарии для тебя отключены');
   await push(ref(db, `channels/${currentPostChannel}/posts/${currentPostId}/comments`), { author: me.username, text: t, ts: Date.now() });
   input.value = '';
 };
@@ -1434,7 +1736,7 @@ $('btnChannelSettings').onclick = async () => {
   if (!currentChannelId) return;
   const ch = channelsCache[currentChannelId];
   if (!ch) return;
-  if (ch.owner !== me.username) return alert('Только владелец может менять настройки');
+  if (ch.owner !== me.username && !isGod(me.username)) return alert('Только владелец может менять настройки');
   $('csName').value = ch.name || '';
   $('csDesc').value = ch.desc || '';
   $('channelSettingsModal').classList.remove('hidden');
@@ -1443,7 +1745,7 @@ $('btnChannelSettingsClose').onclick = () => $('channelSettingsModal').classList
 $('btnChannelSettingsSave').onclick = async () => {
   if (!currentChannelId) return;
   const ch = channelsCache[currentChannelId];
-  if (ch.owner !== me.username) return;
+  if (ch.owner !== me.username && !isGod(me.username)) return;
   await update(ref(db, `channels/${currentChannelId}`), {
     name: $('csName').value.trim(),
     desc: $('csDesc').value.trim()
@@ -1451,11 +1753,11 @@ $('btnChannelSettingsSave').onclick = async () => {
   $('channelSettingsModal').classList.add('hidden');
 };
 
-// ===== CHANNEL ACCESS (private) =====
+// ===== CHANNEL ACCESS =====
 $('btnChannelInvite').onclick = () => {
   if (!currentChannelId) return;
   const ch = channelsCache[currentChannelId];
-  if (ch.owner !== me.username) return alert('Только владелец');
+  if (ch.owner !== me.username && !isGod(me.username)) return alert('Только владелец');
   renderAccessList();
   $('channelAccessModal').classList.remove('hidden');
 };
@@ -1464,14 +1766,14 @@ function renderAccessList() {
   const ch = channelsCache[currentChannelId];
   const list = $('accessList'); list.innerHTML = '';
   const allowed = Object.keys(ch.allowed || {});
-  if (!allowed.length) { list.innerHTML = '<div style="color:#949ba4;font-size:12px;">Пока никого</div>'; return; }
+  if (!allowed.length) { list.innerHTML = '<div style="color:var(--muted);font-size:12px;">Пока никого</div>'; return; }
   for (const u of allowed) {
     const row = document.createElement('div');
     row.className = 'admin-row';
     row.innerHTML = `<span>@${u}</span>`;
     if (u !== ch.owner) {
       const b = document.createElement('button');
-      b.textContent = 'Удалить'; b.style.background = '#ed4245';
+      b.textContent = 'Удалить'; b.style.background = 'var(--panel4)';
       b.onclick = async () => {
         await remove(ref(db, `channels/${currentChannelId}/allowed/${u}`));
         renderAccessList();
@@ -1491,43 +1793,192 @@ $('btnAccessAdd').onclick = async () => {
   renderAccessList();
 };
 
+// ===== NEWS =====
+$('btnCreateNews').onclick = () => $('createNewsModal').classList.remove('hidden');
+$('btnNewsCancel').onclick = () => $('createNewsModal').classList.add('hidden');
+$('btnNewsCreate').onclick = async () => {
+  if (!isGod(me.username)) return alert('Только @pavel может публиковать новости');
+  const t = $('newsTitleInput').value.trim();
+  const d = $('newsDescInput').value.trim();
+  if (!t && !d) return alert('Заполни заголовок или описание');
+  await push(ref(db, 'news'), { title: t, desc: d, author: me.username, ts: Date.now(), likes: {}, dislikes: {} });
+  $('newsTitleInput').value = ''; $('newsDescInput').value = '';
+  $('createNewsModal').classList.add('hidden');
+};
+
+function openNews() {
+  chatPanel.classList.add('hidden');
+  channelView.classList.add('hidden');
+  voicePanel.classList.add('hidden');
+  emptyText.classList.add('hidden');
+  newsView.classList.remove('hidden');
+  mainTitle.textContent = 'Новости';
+  if (isGod(me.username)) $('newsPostRow').classList.remove('hidden');
+  else $('newsPostRow').classList.add('hidden');
+  loadNewsPosts();
+}
+
+function loadNewsPosts() {
+  if (unsubNews) unsubNews();
+  newsPosts.innerHTML = '';
+  unsubNews = onValue(ref(db, 'news'), (snap) => {
+    newsPosts.innerHTML = '';
+    const data = snap.val() || {};
+    const arr = Object.entries(data).map(([k,v]) => ({id:k,...v})).sort((a,b)=>b.ts-a.ts);
+    if (!arr.length) {
+      newsPosts.innerHTML = '<div style="color:var(--muted);text-align:center;margin-top:30px;">Новостей пока нет</div>';
+      return;
+    }
+    for (const n of arr) renderNews(n);
+  });
+}
+
+function renderNews(n) {
+  const div = document.createElement('div');
+  div.className = 'news-card';
+  const title = document.createElement('div');
+  title.className = 'news-title';
+  title.textContent = n.title || 'Без заголовка';
+  div.appendChild(title);
+  const desc = document.createElement('div');
+  desc.className = 'news-desc';
+  desc.textContent = n.desc || '';
+  div.appendChild(desc);
+
+  const likes = n.likes || {};
+  const dislikes = n.dislikes || {};
+  const likeCount = Object.keys(likes).length;
+  const dislikeCount = Object.keys(dislikes).length;
+
+  const rbox = document.createElement('div');
+  rbox.className = 'news-reactions';
+  const likeBtn = document.createElement('button');
+  likeBtn.className = 'news-reaction' + (likes[me.username] ? ' mine' : '');
+  likeBtn.textContent = '👍 ' + likeCount;
+  likeBtn.onclick = async () => {
+    if (likes[me.username]) await remove(ref(db, `news/${n.id}/likes/${me.username}`));
+    else {
+      await set(ref(db, `news/${n.id}/likes/${me.username}`), true);
+      if (dislikes[me.username]) await remove(ref(db, `news/${n.id}/dislikes/${me.username}`));
+    }
+  };
+  const disBtn = document.createElement('button');
+  disBtn.className = 'news-reaction' + (dislikes[me.username] ? ' mine' : '');
+  disBtn.textContent = '👎 ' + dislikeCount;
+  disBtn.onclick = async () => {
+    if (dislikes[me.username]) await remove(ref(db, `news/${n.id}/dislikes/${me.username}`));
+    else {
+      await set(ref(db, `news/${n.id}/dislikes/${me.username}`), true);
+      if (likes[me.username]) await remove(ref(db, `news/${n.id}/likes/${me.username}`));
+    }
+  };
+  rbox.appendChild(likeBtn);
+  rbox.appendChild(disBtn);
+  div.appendChild(rbox);
+
+  const footer = document.createElement('div');
+  footer.className = 'news-footer';
+  footer.textContent = fmtTime(n.ts);
+  if (isGod(me.username)) {
+    const del = document.createElement('button');
+    del.textContent = '🗑 Удалить';
+    del.style.cssText = 'background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:12px;';
+    del.onclick = async () => {
+      if (confirm('Удалить новость?')) await remove(ref(db, `news/${n.id}`));
+    };
+    footer.appendChild(del);
+  }
+  div.appendChild(footer);
+  newsPosts.appendChild(div);
+}
+
+function loadNews() {
+  // просто подгрузка для бейджа/при открытии вкладки
+  onValue(ref(db, 'news'), () => {});
+}
+
 // ===== PROFILE =====
 function openProfile(username) {
   if (!username) return;
   currentProfileUser = username;
   const u = usersCache[username] || {};
-  $('profileName').textContent = u.displayName || username;
+  $('profileName').textContent = (u.displayName || username) + (isGod(username) ? ' 👑' : '');
   $('profileHandle').textContent = '@' + username;
   $('profileLastSeen').textContent = u.online ? 'в сети' : fmtLastSeen(u.lastSeen);
+  $('profileBio').textContent = u.bio || 'Описание не указано';
+
   const blockBtn = $('btnProfileBlock');
-  if (myBlocked[username]) {
-    blockBtn.textContent = 'Разблокировать';
-    blockBtn.style.background = '#23a55a';
+  const muteSection = $('profileMuteSection');
+  const delBtn = $('btnProfileDeleteAccount');
+
+  if (isGod(username)) {
+    blockBtn.style.display = 'none';
+    muteSection.style.display = 'none';
+    delBtn.classList.add('hidden');
+  } else if (username === me.username) {
+    blockBtn.style.display = 'none';
+    muteSection.style.display = 'none';
+    delBtn.classList.add('hidden');
   } else {
-    blockBtn.textContent = 'Заблокировать';
-    blockBtn.style.background = '#ed4245';
-  }
-  const muteBtns = document.querySelectorAll('#profileMuteSection .mute-options button');
-  muteBtns.forEach(b => b.classList.remove('active'));
-  const until = u.mutedUntil;
-  if (u.muted === true) {
-    const f = document.querySelector('#profileMuteSection button[data-min="forever"]');
-    if (f) f.classList.add('active');
-  } else if (until && until > Date.now()) {
-    const minsLeft = Math.round((until - Date.now()) / 60000);
-    muteBtns.forEach(b => {
-      const m = b.dataset.min;
-      if (m !== 'forever' && Math.abs(parseInt(m) - minsLeft) <= 3) b.classList.add('active');
-    });
+    blockBtn.style.display = 'block';
+    muteSection.style.display = 'block';
+    if (isGod(me.username)) {
+      delBtn.classList.remove('hidden');
+      delBtn.onclick = async () => {
+        if (!confirm('Удалить аккаунт @' + username + '?')) return;
+        await deleteUserAccount(username);
+        $('profileModal').classList.add('hidden');
+      };
+    } else {
+      delBtn.classList.add('hidden');
+    }
+    if (myBlocked[username]) {
+      blockBtn.textContent = 'Разблокировать';
+      blockBtn.style.background = 'var(--accent)';
+      blockBtn.style.color = '#000';
+    } else {
+      blockBtn.textContent = 'Заблокировать';
+      blockBtn.style.background = 'var(--panel3)';
+      blockBtn.style.color = 'var(--text)';
+    }
+
+    const muteBtns = document.querySelectorAll('#profileMuteSection .mute-options button');
+    muteBtns.forEach(b => { b.classList.remove('active'); b.style.background = 'var(--panel3)'; b.style.color = 'var(--text)'; });
+    const until = u.mutedUntil;
+    if (u.muted === true) {
+      const f = document.querySelector('#profileMuteSection button[data-min="forever"]');
+      if (f) { f.classList.add('active'); f.style.background = 'var(--accent)'; f.style.color = '#000'; }
+    } else if (until && until > Date.now()) {
+      const minsLeft = Math.round((until - Date.now()) / 60000);
+      muteBtns.forEach(b => {
+        const m = b.dataset.min;
+        if (m !== 'forever' && Math.abs(parseInt(m) - minsLeft) <= 3) {
+          b.classList.add('active'); b.style.background = 'var(--accent)'; b.style.color = '#000';
+        }
+      });
+    }
   }
   $('profileModal').classList.remove('hidden');
 }
+
 function refreshProfile(username) {
   if (currentProfileUser !== username) return;
   const u = usersCache[username] || {};
-  $('profileName').textContent = u.displayName || username;
+  $('profileName').textContent = (u.displayName || username) + (isGod(username) ? ' 👑' : '');
   $('profileLastSeen').textContent = u.online ? 'в сети' : fmtLastSeen(u.lastSeen);
+  $('profileBio').textContent = u.bio || 'Описание не указано';
 }
+
+async function deleteUserAccount(username) {
+  if (isGod(username)) return alert('Нельзя удалить @pavel');
+  const u = usersCache[username] || {};
+  // помечаем как удалённого
+  await set(ref(db, `deletedUsers/${username}`), true);
+  // удаляем аккаунт, код
+  await remove(ref(db, `users/${username}`));
+  if (u.code) await remove(ref(db, `codes/${u.code}`));
+}
+
 $('btnProfileClose').onclick = () => { $('profileModal').classList.add('hidden'); currentProfileUser = null; };
 $('btnProfileBlock').onclick = async () => {
   if (!currentProfileUser) return;
@@ -1537,6 +1988,7 @@ $('btnProfileBlock').onclick = async () => {
 document.querySelectorAll('#profileMuteSection .mute-options button').forEach(btn => {
   btn.onclick = async () => {
     if (!currentProfileUser) return;
+    if (isGod(currentProfileUser)) return alert('Нельзя замутить @pavel');
     const min = btn.dataset.min;
     if (min === 'forever') {
       await update(ref(db, `users/${currentProfileUser}`), { muted: true, mutedUntil: null });
@@ -1562,35 +2014,41 @@ function renderAdminList() {
     left.textContent = (d.displayName || u) + ' (@' + u + ')' + (isMutedNow(d) ? ' [мут]' : '') + (d.banned ? ' [бан]' : '');
     const right = document.createElement('div');
     right.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap';
-    if (!isMutedNow(d)) {
-      const m = document.createElement('button');
-      m.className = 'mute'; m.textContent = 'Мут навсегда';
-      m.onclick = async () => await update(ref(db, `users/${u}`), { muted: true, mutedUntil: null });
-      right.appendChild(m);
-    } else {
-      const m = document.createElement('button');
-      m.className = 'unmute'; m.textContent = 'Снять мут';
-      m.onclick = async () => await update(ref(db, `users/${u}`), { muted: false, mutedUntil: null });
-      right.appendChild(m);
+    if (isGod(u)) {
+      const lock = document.createElement('span');
+      lock.textContent = '👑 Неприкосновенный';
+      lock.style.cssText = 'font-size:11px;color:var(--muted)';
+      right.appendChild(lock);
+    } else if (isGod(me.username) || me.isAdmin) {
+      if (!isMutedNow(d)) {
+        const m = document.createElement('button');
+        m.className = 'mute'; m.textContent = 'Мут';
+        m.onclick = async () => await update(ref(db, `users/${u}`), { muted: true, mutedUntil: null });
+        right.appendChild(m);
+      } else {
+        const m = document.createElement('button');
+        m.className = 'unmute'; m.textContent = 'Снять мут';
+        m.onclick = async () => await update(ref(db, `users/${u}`), { muted: false, mutedUntil: null });
+        right.appendChild(m);
+      }
+      if (!d.banned) {
+        const b = document.createElement('button');
+        b.textContent = 'Бан';
+        b.onclick = async () => await update(ref(db, `users/${u}`), { banned: true });
+        right.appendChild(b);
+      } else {
+        const b = document.createElement('button');
+        b.className = 'unmute'; b.textContent = 'Разбанить';
+        b.onclick = async () => await update(ref(db, `users/${u}`), { banned: false });
+        right.appendChild(b);
+      }
+      const del = document.createElement('button');
+      del.textContent = 'Удалить акк';
+      del.onclick = async () => {
+        if (confirm('Удалить аккаунт @' + u + '?')) await deleteUserAccount(u);
+      };
+      right.appendChild(del);
     }
-    if (!d.banned) {
-      const b = document.createElement('button');
-      b.textContent = 'Бан';
-      b.onclick = async () => await update(ref(db, `users/${u}`), { banned: true });
-      right.appendChild(b);
-    } else {
-      const b = document.createElement('button');
-      b.className = 'unmute'; b.textContent = 'Разбанить';
-      b.onclick = async () => await update(ref(db, `users/${u}`), { banned: false });
-      right.appendChild(b);
-    }
-    const del = document.createElement('button');
-    del.textContent = 'Удалить акк';
-    del.style.background = '#ed4245';
-    del.onclick = async () => {
-      if (confirm('Удалить аккаунт @' + u + '?')) await remove(ref(db, `users/${u}`));
-    };
-    right.appendChild(del);
     row.appendChild(left);
     row.appendChild(right);
     box.appendChild(row);
