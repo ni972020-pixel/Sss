@@ -1,314 +1,491 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discord Voice Clone</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #202225; color: #fff; margin: 0; padding: 20px; }
-    .hidden { display: none; }
-    .box { max-width: 400px; margin: 50px auto; background: #36393f; padding: 20px; border-radius: 8px; }
-    input { width: 90%; padding: 10px; margin: 5px 0; border-radius: 4px; border: none; background: #40444b; color: #fff; }
-    button { width: 95%; padding: 10px; margin: 5px 0; border-radius: 4px; border: none; background: #5865F2; color: #fff; cursor: pointer; font-weight: bold; }
-    button.secondary { background: #4f545c; }
-    button.danger { background: #ed4245; }
-    #app { display: flex; gap: 20px; max-width: 900px; margin: 0 auto; }
-    .sidebar, .chat { background: #36393f; padding: 15px; border-radius: 8px; flex: 1; }
-    ul { list-style: none; padding: 0; }
-    li { padding: 8px; border-bottom: 1px solid #40444b; display: flex; justify-content: space-between; align-items: center; }
-    .status { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-    .online { background: #43b581; }
-    .offline { background: #747f8d; }
-    #callStatus { margin-top: 10px; padding: 10px; background: #2f3136; border-radius: 4px; }
-    audio { width: 100%; margin-top: 10px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Discord Clone</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Arial, sans-serif;
+    background: #1e1f22; color: #fff; height: 100vh; overflow: hidden;
+  }
+  .hidden { display: none !important; }
+
+  /* --- Экран входа --- */
+  #authScreen {
+    display: flex; align-items: center; justify-content: center;
+    height: 100vh; background: linear-gradient(135deg, #5865F2, #202225);
+  }
+  .auth-card {
+    background: #313338; padding: 32px; border-radius: 12px;
+    width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .auth-card h2 { margin: 0 0 20px; text-align: center; }
+  .auth-card input {
+    width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 6px;
+    border: none; background: #1e1f22; color: #fff; font-size: 14px;
+  }
+  .auth-card button {
+    width: 100%; padding: 12px; margin-bottom: 8px; border-radius: 6px;
+    border: none; cursor: pointer; font-weight: 600; font-size: 14px;
+  }
+  .btn-primary { background: #5865F2; color: #fff; }
+  .btn-secondary { background: #4e5058; color: #fff; }
+  .err { color: #ed4245; font-size: 13px; white-space: pre-wrap; margin-top: 8px; }
+
+  /* --- Экран приложения --- */
+  #appScreen { display: flex; height: 100vh; }
+
+  .sidebar {
+    width: 260px; background: #2b2d31; display: flex; flex-direction: column;
+  }
+  .sidebar-header {
+    padding: 16px; font-weight: 700; font-size: 16px;
+    border-bottom: 1px solid #1e1f22; background: #313338;
+  }
+  .sidebar-section { padding: 12px; font-size: 12px; color: #949ba4; text-transform: uppercase; font-weight: 700; }
+  .user-list { flex: 1; overflow-y: auto; padding: 0 8px; }
+  .user-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px; border-radius: 6px; margin-bottom: 4px;
+    cursor: default; transition: background 0.15s;
+  }
+  .user-item:hover { background: #35373c; }
+  .user-left { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.online { background: #23a55a; }
+  .dot.offline { background: #747f8d; }
+  .invite-btn {
+    background: #5865F2; color: #fff; border: none; padding: 5px 10px;
+    border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .invite-btn:disabled { background: #4e5058; cursor: not-allowed; }
+  .sidebar-footer {
+    padding: 12px; border-top: 1px solid #1e1f22; display: flex;
+    align-items: center; justify-content: space-between; background: #232428;
+  }
+  .me-name { font-weight: 600; font-size: 14px; }
+  .logout-btn {
+    background: #ed4245; color: #fff; border: none; padding: 6px 10px;
+    border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+
+  .main {
+    flex: 1; display: flex; flex-direction: column; background: #313338;
+  }
+  .main-header {
+    padding: 16px; border-bottom: 1px solid #1e1f22; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .main-content { flex: 1; padding: 24px; overflow-y: auto; }
+  .empty { color: #949ba4; text-align: center; margin-top: 80px; }
+
+  /* Карточка активного звонка */
+  .voice-panel {
+    background: #2b2d31; border-radius: 8px; padding: 20px; margin-bottom: 16px;
+  }
+  .voice-panel h3 { margin: 0 0 12px; color: #23a55a; }
+  audio { width: 100%; margin-top: 12px; }
+  .call-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .call-actions button {
+    padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer;
+    font-weight: 600; color: #fff;
+  }
+
+  /* Входящее приглашение */
+  .incoming-box {
+    background: #4752c4; padding: 16px; border-radius: 8px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .incoming-box button {
+    padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+    font-weight: 600; margin-left: 8px;
+  }
+  .accept { background: #23a55a; color: #fff; }
+  .decline { background: #ed4245; color: #fff; }
+</style>
 </head>
 <body>
 
-  <!-- Экран авторизации -->
-  <div id="authScreen" class="box">
-    <h2>Вход / Регистрация</h2>
-    <input id="username" placeholder="Ник (латиница)" type="text" />
-    <input id="password" placeholder="Пароль" type="password" />
-    <button id="btnLogin">Войти</button>
-    <button id="btnRegister" class="secondary">Зарегистрироваться</button>
-    <p id="authError" style="color: #ed4245;"></p>
+<!-- ===== ЭКРАН ВХОДА ===== -->
+<div id="authScreen">
+  <div class="auth-card">
+    <h2>🎙️ Discord Clone</h2>
+    <input id="username" placeholder="Ник (латиница, цифры, _)" />
+    <input id="password" type="password" placeholder="Пароль" />
+    <button class="btn-primary" id="btnLogin">Войти</button>
+    <button class="btn-secondary" id="btnRegister">Зарегистрироваться</button>
+    <div class="err" id="authError"></div>
+  </div>
+</div>
+
+<!-- ===== ОСНОВНОЙ ЭКРАН ===== -->
+<div id="appScreen" class="hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">🎮 Игроки</div>
+    <div class="sidebar-section">Все пользователи</div>
+    <div class="user-list" id="userList"></div>
+    <div class="sidebar-footer">
+      <div class="me-name" id="meName">—</div>
+      <button class="logout-btn" id="btnLogout">Выйти</button>
+    </div>
   </div>
 
-  <!-- Основной интерфейс -->
-  <div id="app" class="hidden">
-    <div class="sidebar">
-      <h3>Пользователи</h3>
-      <ul id="userList"></ul>
-      <button id="btnLogout" class="danger">Выйти из аккаунта</button>
+  <div class="main">
+    <div class="main-header">
+      <span>Голосовая комната</span>
+      <span id="connState" style="font-size:12px;color:#949ba4;">—</span>
     </div>
+    <div class="main-content" id="mainContent">
+      <div class="empty" id="emptyText">Выберите игрока слева и пригласите его в войс</div>
 
-    <div class="chat">
-      <h3>Голосовая комната</h3>
-      <div id="callStatus">Ожидание приглашения...</div>
-      <div id="incomingCallBox" class="hidden" style="margin-top:10px;">
-        <p id="incomingText"></p>
-        <button id="btnAccept">Принять</button>
-        <button id="btnDecline" class="danger">Отклонить</button>
+      <div id="incomingBox" class="incoming-box hidden">
+        <span id="incomingText"></span>
+        <div>
+          <button class="accept" id="btnAccept">Принять</button>
+          <button class="decline" id="btnDecline">Отклонить</button>
+        </div>
       </div>
-      <div id="activeCallBox" class="hidden" style="margin-top:10px;">
-        <p>Вы в звонке с: <span id="peerName"></span></p>
+
+      <div id="voicePanel" class="voice-panel hidden">
+        <h3>🔊 Голосовой канал активен</h3>
+        <div>Собеседник: <b id="peerName"></b></div>
         <audio id="remoteAudio" autoplay></audio>
-        <button id="btnHangup" class="danger">Завершить звонок</button>
+        <div class="call-actions">
+          <button style="background:#ed4245" id="btnHangup">Завершить звонок</button>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Firebase SDK (v10 модульный через CDN) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { 
-      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, 
-      signOut, onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getDatabase, ref, set, onValue, onDisconnect, push, onChildAdded, remove, get, update
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getDatabase, ref, set, onValue, onDisconnect, push, onChildAdded,
+  remove, get, update, onChildRemoved
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // ВАШ КОНФИГ СО СКРИНШОТА
-    const firebaseConfig = {
-      apiKey: "AIzaSyDQKByL0OP5IdIMihBs13C40xlzhW8_9Bs",
-      authDomain: "server-c8750.firebaseapp.com",
-      databaseURL: "https://server-c8750-default-rtdb.firebaseio.com",
-      projectId: "server-c8750",
-      storageBucket: "server-c8750.firebasestorage.app",
-      messagingSenderId: "512459001568",
-      appId: "1:512459001568:web:b15e7e7c9948389de24a85",
-      measurementId: "G-N0YLTFF7K"
-    };
+const firebaseConfig = {
+  databaseURL: "https://server-c8750-default-rtdb.firebaseio.com",
+  projectId: "server-c8750"
+};
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-    // DOM
-    const authScreen = document.getElementById('authScreen');
-    const appScreen = document.getElementById('app');
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
-    const authError = document.getElementById('authError');
-    const userList = document.getElementById('userList');
-    const callStatus = document.getElementById('callStatus');
-    const incomingCallBox = document.getElementById('incomingCallBox');
-    const incomingText = document.getElementById('incomingText');
-    const activeCallBox = document.getElementById('activeCallBox');
-    const peerNameSpan = document.getElementById('peerName');
-    const remoteAudio = document.getElementById('remoteAudio');
+// --- DOM ---
+const authScreen = document.getElementById('authScreen');
+const appScreen = document.getElementById('appScreen');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const authError = document.getElementById('authError');
+const userList = document.getElementById('userList');
+const meName = document.getElementById('meName');
+const connState = document.getElementById('connState');
+const emptyText = document.getElementById('emptyText');
+const incomingBox = document.getElementById('incomingBox');
+const incomingText = document.getElementById('incomingText');
+const voicePanel = document.getElementById('voicePanel');
+const peerNameEl = document.getElementById('peerName');
+const remoteAudio = document.getElementById('remoteAudio');
 
-    // WebRTC переменные
-    let localStream = null;
-    let peerConnection = null;
-    let currentPeerId = null;
-    let currentPeerName = null;
-    let currentCallId = null;
-    let isCaller = false;
+// --- STATE ---
+let me = null;
+let localStream = null;
+let peerConnection = null;
+let currentCallId = null;
+let currentPeerId = null;
+let currentPeerName = null;
+let isCaller = false;
+let incomingCallData = null;
 
-    const iceServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+const iceServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
-    // --- АВТОРИЗАЦИЯ ---
-    const toEmail = (nick) => `${nick.toLowerCase()}@server.local`;
+// --- SHA-256 ---
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
-    document.getElementById('btnRegister').onclick = async () => {
-      authError.textContent = '';
-      const nick = usernameInput.value.trim();
-      const pass = passwordInput.value;
-      if (!nick || !pass) return authError.textContent = 'Заполните поля';
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, toEmail(nick), pass);
-        await set(ref(db, `users/${cred.user.uid}`), { nick, online: true });
-      } catch (e) { authError.textContent = e.message; }
-    };
+function showError(e) {
+  authError.textContent = "Ошибка: " + (e.message || e);
+  console.error(e);
+}
 
-    document.getElementById('btnLogin').onclick = async () => {
-      authError.textContent = '';
-      const nick = usernameInput.value.trim();
-      const pass = passwordInput.value;
-      try {
-        await signInWithEmailAndPassword(auth, toEmail(nick), pass);
-      } catch (e) { authError.textContent = 'Неверный ник или пароль'; }
-    };
+// --- АВТОРИЗАЦИЯ ---
+document.getElementById('btnRegister').onclick = async () => {
+  authError.textContent = '';
+  const nick = usernameInput.value.trim().toLowerCase();
+  const pass = passwordInput.value;
+  if (!nick || !pass) return authError.textContent = 'Заполните поля';
+  if (!/^[a-z0-9_]{3,20}$/.test(nick)) return authError.textContent = 'Ник: 3-20 символов (a-z, 0-9, _)';
+  if (pass.length < 4) return authError.textContent = 'Пароль минимум 4 символа';
+  try {
+    const existing = await get(ref(db, `users/${nick}`));
+    if (existing.exists()) return authError.textContent = 'Ник уже занят';
+    const hash = await sha256(pass);
+    await set(ref(db, `users/${nick}`), { hash, online: true, createdAt: Date.now() });
+    loginSuccess(nick);
+  } catch (e) { showError(e); }
+};
 
-    document.getElementById('btnLogout').onclick = async () => {
-      if (auth.currentUser) await set(ref(db, `users/${auth.currentUser.uid}/online`), false);
-      hangup();
-      await signOut(auth);
-    };
+document.getElementById('btnLogin').onclick = async () => {
+  authError.textContent = '';
+  const nick = usernameInput.value.trim().toLowerCase();
+  const pass = passwordInput.value;
+  if (!nick || !pass) return authError.textContent = 'Заполните поля';
+  try {
+    const snap = await get(ref(db, `users/${nick}`));
+    if (!snap.exists()) return authError.textContent = 'Пользователь не найден';
+    const hash = await sha256(pass);
+    if (snap.val().hash !== hash) return authError.textContent = 'Неверный пароль';
+    loginSuccess(nick);
+  } catch (e) { showError(e); }
+};
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        authScreen.classList.add('hidden');
-        appScreen.classList.remove('hidden');
-        await set(ref(db, `users/${user.uid}/online`), true);
-        onDisconnect(ref(db, `users/${user.uid}/online`)).set(false);
-        loadUsers();
-      } else {
-        authScreen.classList.remove('hidden');
-        appScreen.classList.add('hidden');
-      }
+async function loginSuccess(nick) {
+  me = { nick };
+  localStorage.setItem('discordCloneNick', nick);
+
+  authScreen.classList.add('hidden');
+  appScreen.classList.remove('hidden');
+  meName.textContent = nick;
+
+  await set(ref(db, `users/${nick}/online`), true);
+  onDisconnect(ref(db, `users/${nick}/online`)).set(false);
+  onDisconnect(ref(db, `users/${nick}/inCall`)).set(false);
+
+  loadUsers();
+  listenIncomingCalls();
+}
+
+document.getElementById('btnLogout').onclick = async () => {
+  hangup();
+  if (me) {
+    await set(ref(db, `users/${me.nick}/online`), false);
+    await set(ref(db, `users/${me.nick}/inCall`), false);
+  }
+  localStorage.removeItem('discordCloneNick');
+  location.reload();
+};
+
+// Автовход
+window.addEventListener('load', async () => {
+  const saved = localStorage.getItem('discordCloneNick');
+  if (saved) {
+    try {
+      const snap = await get(ref(db, `users/${saved}`));
+      if (snap.exists()) loginSuccess(saved);
+    } catch (_) {}
+  }
+});
+
+// --- СПИСОК ПОЛЬЗОВАТЕЛЕЙ ---
+let usersCache = {};
+function loadUsers() {
+  onValue(ref(db, 'users'), (snap) => {
+    usersCache = snap.val() || {};
+    renderUsers();
+  });
+}
+
+function renderUsers() {
+  userList.innerHTML = '';
+  const entries = Object.entries(usersCache);
+  if (!entries.length) {
+    userList.innerHTML = '<div style="padding:12px;color:#949ba4;font-size:12px;">Пока никого нет</div>';
+    return;
+  }
+  for (const [nick, data] of entries) {
+    if (nick === me.nick) continue;
+    const li = document.createElement('div');
+    li.className = 'user-item';
+    const online = !!data.online;
+    const busy = !!data.inCall;
+
+    const left = document.createElement('div');
+    left.className = 'user-left';
+    left.innerHTML = `<span class="dot ${online ? 'online' : 'offline'}"></span><span>${nick}</span>`;
+
+    const btn = document.createElement('button');
+    btn.className = 'invite-btn';
+    if (!online) {
+      btn.textContent = 'Оффлайн';
+      btn.disabled = true;
+    } else if (busy) {
+      btn.textContent = 'В звонке';
+      btn.disabled = true;
+    } else if (currentCallId) {
+      btn.textContent = 'Занято';
+      btn.disabled = true;
+    } else {
+      btn.textContent = 'Позвать';
+      btn.onclick = () => startCall(nick, nick);
+    }
+
+    li.appendChild(left);
+    li.appendChild(btn);
+    userList.appendChild(li);
+  }
+}
+
+// --- WEBRTC ---
+async function initMedia() {
+  if (!localStream) {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  }
+}
+
+function createPC(peerId, callId) {
+  const pc = new RTCPeerConnection(iceServers);
+  localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate) {
+      push(ref(db, `calls/${callId}/cand_${me.nick}`), e.candidate.toJSON());
+    }
+  };
+  pc.ontrack = (e) => { remoteAudio.srcObject = e.streams[0]; };
+  pc.onconnectionstatechange = () => {
+    connState.textContent = pc.connectionState;
+    if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) hangup();
+  };
+
+  onChildAdded(ref(db, `calls/${callId}/cand_${peerId}`), (snap) => {
+    try { pc.addIceCandidate(new RTCIceCandidate(snap.val())); } catch (_) {}
+  });
+
+  return pc;
+}
+
+async function startCall(peerId, peerNick) {
+  try {
+    await initMedia();
+    currentPeerId = peerId;
+    currentPeerName = peerNick;
+    isCaller = true;
+    currentCallId = push(ref(db, 'calls')).key;
+
+    const callRef = ref(db, `calls/${currentCallId}`);
+    await set(callRef, {
+      caller: me.nick,
+      callee: peerId,
+      status: 'ringing',
+      createdAt: Date.now()
     });
 
-    // --- СПИСОК ПОЛЬЗОВАТЕЛЕЙ ---
-    function loadUsers() {
-      onValue(ref(db, 'users'), (snap) => {
-        userList.innerHTML = '';
-        const users = snap.val() || {};
-        for (const [uid, data] of Object.entries(users)) {
-          if (uid === auth.currentUser.uid) continue; // себя не показываем
-          const li = document.createElement('li');
-          li.innerHTML = `
-            <span><span class="status ${data.online ? 'online' : 'offline'}"></span>${data.nick}</span>
-          `;
-          if (data.online) {
-            const btn = document.createElement('button');
-            btn.textContent = 'Позвонить';
-            btn.style.width = 'auto';
-            btn.onclick = () => startCall(uid, data.nick);
-            li.appendChild(btn);
-          }
-          userList.appendChild(li);
-        }
-      });
-    }
+    await set(ref(db, `users/${me.nick}/inCall`), true);
 
-    // --- WEBRTC ЛОГИКА ---
-    async function initMedia() {
-      if (!localStream) {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    peerConnection = createPC(peerId, currentCallId);
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    await update(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+
+    connState.textContent = 'Звоним...';
+    listenCall(currentCallId);
+    renderUsers();
+  } catch (e) { showError(e); hangup(); }
+}
+
+function listenIncomingCalls() {
+  onChildAdded(ref(db, 'calls'), async (snap) => {
+    const call = snap.val();
+    if (call && call.callee === me.nick && call.status === 'ringing') {
+      incomingCallData = { id: snap.key, ...call };
+      incomingText.textContent = `Входящий звонок от ${call.caller}`;
+      incomingBox.classList.remove('hidden');
+    }
+  });
+
+  // очистка зависших
+  onValue(ref(db, 'calls'), (snap) => {
+    const calls = snap.val() || {};
+    const now = Date.now();
+    for (const [id, c] of Object.entries(calls)) {
+      if (c && now - c.createdAt > 60000 && c.status === 'ringing') {
+        remove(ref(db, `calls/${id}`));
       }
     }
+  });
+}
 
-    function createPC(peerId, callId) {
-      const pc = new RTCPeerConnection(iceServers);
-      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+document.getElementById('btnAccept').onclick = async () => {
+  incomingBox.classList.add('hidden');
+  if (!incomingCallData) return;
+  const call = incomingCallData;
+  incomingCallData = null;
+  try {
+    await initMedia();
+    currentCallId = call.id;
+    currentPeerId = call.caller;
+    currentPeerName = call.caller;
+    isCaller = false;
+    await set(ref(db, `users/${me.nick}/inCall`), true);
 
-      pc.onicecandidate = (e) => {
-        if (e.candidate) {
-          push(ref(db, `calls/${callId}/candidates_${auth.currentUser.uid}`), e.candidate.toJSON());
-        }
-      };
+    peerConnection = createPC(currentPeerId, currentCallId);
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(call.offer));
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    await update(ref(db, `calls/${currentCallId}`), {
+      status: 'active',
+      answer: { type: answer.type, sdp: answer.sdp }
+    });
+    showActiveCall();
+    listenCall(currentCallId);
+    renderUsers();
+  } catch (e) { showError(e); hangup(); }
+};
 
-      pc.ontrack = (e) => {
-        remoteAudio.srcObject = e.streams[0];
-      };
+document.getElementById('btnDecline').onclick = async () => {
+  incomingBox.classList.add('hidden');
+  if (incomingCallData) {
+    await remove(ref(db, `calls/${incomingCallData.id}`));
+    incomingCallData = null;
+  }
+};
 
-      pc.onconnectionstatechange = () => {
-        if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
-          hangup();
-        }
-      };
-
-      // Слушаем ICE-кандидаты собеседника
-      onChildAdded(ref(db, `calls/${callId}/candidates_${peerId}`), (snap) => {
-        pc.addIceCandidate(new RTCIceCandidate(snap.val()));
-      });
-
-      return pc;
+async function listenCall(callId) {
+  onValue(ref(db, `calls/${callId}`), async (snap) => {
+    const data = snap.val();
+    if (!data) { hangup(); return; }
+    if (data.status === 'active' && isCaller && data.answer &&
+        peerConnection && peerConnection.signalingState === 'have-local-offer') {
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+      connState.textContent = 'Подключение...';
+      showActiveCall();
     }
+  });
+}
 
-    // Исходящий звонок
-    async function startCall(peerId, peerNick) {
-      try {
-        await initMedia();
-        currentPeerId = peerId;
-        currentPeerName = peerNick;
-        isCaller = true;
-        currentCallId = push(ref(db, 'calls')).key;
+function showActiveCall() {
+  voicePanel.classList.remove('hidden');
+  emptyText.classList.add('hidden');
+  peerNameEl.textContent = currentPeerName;
+}
 
-        const callRef = ref(db, `calls/${currentCallId}`);
-        await set(callRef, {
-          caller: auth.currentUser.uid,
-          callee: peerId,
-          status: 'ringing',
-          offer: null
-        });
+async function hangup() {
+  if (peerConnection) { try { peerConnection.close(); } catch(_){} peerConnection = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  if (currentCallId) {
+    await remove(ref(db, `calls/${currentCallId}`)).catch(()=>{});
+    currentCallId = null;
+  }
+  if (me) {
+    await set(ref(db, `users/${me.nick}/inCall`), false).catch(()=>{});
+  }
+  currentPeerId = null;
+  currentPeerName = null;
+  voicePanel.classList.add('hidden');
+  incomingBox.classList.add('hidden');
+  emptyText.classList.remove('hidden');
+  connState.textContent = '—';
+  remoteAudio.srcObject = null;
+  renderUsers();
+}
 
-        peerConnection = createPC(peerId, currentCallId);
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
-        await update(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
-
-        callStatus.textContent = `Звоним ${peerNick}...`;
-        listenCall(currentCallId);
-      } catch (e) { alert('Ошибка микрофона: ' + e.message); }
-    }
-
-    // Входящий звонок
-    function listenIncomingCalls() {
-      onChildAdded(ref(db, 'calls'), async (snap) => {
-        const call = snap.val();
-        if (call.callee === auth.currentUser.uid && call.status === 'ringing') {
-          currentCallId = snap.key;
-          currentPeerId = call.caller;
-          isCaller = false;
-          // Получаем ник звонящего
-          const userSnap = await get(ref(db, `users/${call.caller}`));
-          currentPeerName = userSnap.val()?.nick || 'Неизвестный';
-          incomingText.textContent = `Входящий звонок от ${currentPeerName}`;
-          incomingCallBox.classList.remove('hidden');
-        }
-      });
-    }
-    listenIncomingCalls();
-
-    document.getElementById('btnAccept').onclick = async () => {
-      incomingCallBox.classList.add('hidden');
-      try {
-        await initMedia();
-        const callSnap = await get(ref(db, `calls/${currentCallId}`));
-        const callData = callSnap.val();
-        peerConnection = createPC(currentPeerId, currentCallId);
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(callData.offer));
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-        await update(ref(db, `calls/${currentCallId}`), {
-          status: 'active',
-          answer: { type: answer.type, sdp: answer.sdp }
-        });
-        showActiveCall();
-        listenCall(currentCallId);
-      } catch (e) { alert('Ошибка: ' + e.message); }
-    };
-
-    document.getElementById('btnDecline').onclick = async () => {
-      incomingCallBox.classList.add('hidden');
-      if (currentCallId) await remove(ref(db, `calls/${currentCallId}`));
-      currentCallId = null;
-    };
-
-    async function listenCall(callId) {
-      // Получаем answer, если мы звонивший
-      onValue(ref(db, `calls/${callId}`), async (snap) => {
-        const data = snap.val();
-        if (!data) return hangup();
-        if (data.status === 'active' && isCaller && data.answer && peerConnection.signalingState === 'have-local-offer') {
-          await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-          callStatus.textContent = '';
-          showActiveCall();
-        }
-      });
-    }
-
-    function showActiveCall() {
-      activeCallBox.classList.remove('hidden');
-      peerNameSpan.textContent = currentPeerName;
-    }
-
-    async function hangup() {
-      if (peerConnection) { peerConnection.close(); peerConnection = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      if (currentCallId) { await remove(ref(db, `calls/${currentCallId}`)); currentCallId = null; }
-      activeCallBox.classList.add('hidden');
-      incomingCallBox.classList.add('hidden');
-      callStatus.textContent = 'Ожидание приглашения...';
-      remoteAudio.srcObject = null;
-    }
-
-    document.getElementById('btnHangup').onclick = hangup;
-  </script>
+document.getElementById('btnHangup').onclick = hangup;
+</script>
 </body>
 </html>
