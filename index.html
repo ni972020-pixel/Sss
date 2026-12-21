@@ -15,9 +15,6 @@
     --text: #f5f5f5;
     --muted: #9a9a9a;
     --accent: #ffffff;
-    --accent-dark: #d9d9d9;
-    --danger: #8a8a8a;
-    --danger-hover: #555;
     --radius: 10px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,7 +24,6 @@
     background: var(--bg); color: var(--text); overflow: hidden;
   }
   .hidden { display: none !important; }
-
   button, .user-item, .channel-item, .post, .modal-card, .msg, .comment,
   .profile-card, .auth-card, .incoming-card, .comments-card, .reaction,
   .tab, .hdr-btn, .invite-btn, .copy-btn, .logout-btn, .news-card {
@@ -36,12 +32,26 @@
   }
   button:hover { filter: brightness(1.15); }
   button:active { transform: scale(.97); }
-
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes scaleIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
   @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,255,255,.18); } to { box-shadow: 0 0 0 18px rgba(255,255,255,0); } }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  @keyframes rgbShift {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+  .rgb-nick {
+    background: linear-gradient(90deg, #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4d4d);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rgbShift 4s linear infinite, rgbSlide 6s linear infinite;
+  }
+  @keyframes rgbSlide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
 
   /* AUTH */
   #authScreen {
@@ -76,8 +86,6 @@
   .err { color: #f0f0f0; font-size: 13px; white-space: pre-wrap; margin-top: 8px; text-align: center; }
   .hint { color: var(--muted); font-size: 11px; margin-bottom: 10px; text-align: center; }
   .auth-page { animation: slideUp .3s ease; }
-
-  #authScreen.auth-shake { animation: shake .35s ease; }
 
   /* APP */
   #appScreen { display: grid; height: 100dvh; width: 100%; grid-template-columns: 300px 1fr; animation: fadeIn .3s ease; }
@@ -219,7 +227,6 @@
   .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: var(--muted); }
   .badge { display: inline-block; background: var(--accent); color: #000; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-left: 6px; vertical-align: middle; }
 
-  /* NEWS */
   .news-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; animation: fadeIn .25s ease; }
   .news-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
   .news-desc { font-size: 14px; color: #d5d5d5; white-space: pre-wrap; word-break: break-word; }
@@ -248,6 +255,7 @@
   .profile-card {
     background: var(--panel); padding: 22px; border-radius: 14px; max-width: 420px; width: 100%;
     animation: scaleIn .25s ease; border: 1px solid var(--border);
+    transition: background .3s ease;
   }
   .profile-card h3 { margin: 0 0 4px; }
   .profile-card .handle { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
@@ -260,19 +268,21 @@
   .mute-options button { background: var(--panel3); color: var(--text); }
   .mute-options button.active { background: var(--accent); color: #000; }
 
-  .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+  .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .admin-row button { width: auto; padding: 4px 8px; font-size: 11px; margin: 0; background: var(--panel3); color: var(--text); }
+
+  .dur-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .dur-row input { width: 70px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; text-align: center; }
+  .dur-row span { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
 <div id="authScreen">
   <div class="auth-card">
     <div class="auth-brand">WiYou</div>
     <div class="auth-sub">голос · чаты · каналы · новости</div>
 
-    <!-- Вход -->
     <div id="loginPage" class="auth-page">
       <h2>Вход</h2>
       <input id="loginUsername" placeholder="@username" autocomplete="off" />
@@ -281,7 +291,6 @@
       <div class="auth-switch">Нету аккаунта? <span id="goRegister">Зарегистрироваться</span></div>
     </div>
 
-    <!-- Регистрация -->
     <div id="registerPage" class="auth-page hidden">
       <h2>Регистрация</h2>
       <input id="regDisplayName" placeholder="Отображаемое имя" autocomplete="off" />
@@ -296,7 +305,6 @@
   </div>
 </div>
 
-<!-- APP -->
 <div id="appScreen" class="hidden">
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -304,9 +312,9 @@
       <button class="hdr-btn sec" id="btnSettings" style="padding:4px 8px;">⚙️</button>
     </div>
     <div class="tabs">
-      <div class="tab active" id="tabUsers">Люди</div>
-      <div class="tab" id="tabChannels">Каналы</div>
-      <div class="tab" id="tabNews">Новости</div>
+      <div class="tab active" id="tabUsers">альфа</div>
+      <div class="tab" id="tabChannels">бета</div>
+      <div class="tab" id="tabNews">ауф</div>
     </div>
 
     <div id="usersPane" style="display:flex;flex-direction:column;flex:1;min-height:0;">
@@ -410,17 +418,11 @@
           </div>
         </div>
         <div class="channel-posts" id="newsPosts"></div>
-        <div class="chat-input-row hidden" id="newsPostRow">
-          <input type="text" id="newsPostTitle" placeholder="Заголовок новости..." />
-          <input type="text" id="newsPostDesc" placeholder="Описание..." />
-          <button id="btnNewsSend">Опубликовать</button>
-        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- INCOMING -->
 <div id="incomingModal" class="modal hidden">
   <div class="incoming-card">
     <h3 id="incomingType">Входящий звонок</h3>
@@ -432,7 +434,6 @@
   </div>
 </div>
 
-<!-- SETTINGS -->
 <div id="settingsModal" class="modal hidden">
   <div class="modal-card">
     <h3>⚙️ Настройки</h3>
@@ -448,7 +449,6 @@
   </div>
 </div>
 
-<!-- MY PROFILE -->
 <div id="myProfileModal" class="modal hidden">
   <div class="modal-card">
     <h3>👤 Мой профиль</h3>
@@ -462,10 +462,22 @@
     <input id="myNewPassword" type="password" />
     <button id="btnSaveProfile">Сохранить</button>
     <button class="sec" id="btnCloseMyProfile">Закрыть</button>
+
+    <div id="godCustomizeSection" class="hidden">
+      <h3 style="margin-top:16px;">👑 Настройки @pavel</h3>
+      <label>Цвет фона профиля</label>
+      <input id="godProfileBg" type="color" value="#141414" style="width:100%;height:40px;padding:2px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;" />
+      <label>Цвет ника</label>
+      <input id="godNickColor" type="color" value="#ffffff" style="width:100%;height:40px;padding:2px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;" />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="godRgb" style="width:auto;" />
+        RGB-анимация ника
+      </label>
+      <button id="btnSaveGod" style="margin-top:8px;">Сохранить стиль</button>
+    </div>
   </div>
 </div>
 
-<!-- CREATE CHANNEL -->
 <div id="createChannelModal" class="modal hidden">
   <div class="modal-card">
     <h3>📢 Создать канал</h3>
@@ -484,7 +496,6 @@
   </div>
 </div>
 
-<!-- CHANNEL SETTINGS -->
 <div id="channelSettingsModal" class="modal hidden">
   <div class="modal-card">
     <h3>⚙️ Настройки канала</h3>
@@ -497,7 +508,6 @@
   </div>
 </div>
 
-<!-- CHANNEL ACCESS -->
 <div id="channelAccessModal" class="modal hidden">
   <div class="modal-card">
     <h3>👥 Доступ к каналу</h3>
@@ -509,7 +519,6 @@
   </div>
 </div>
 
-<!-- COMMENTS -->
 <div id="commentsModal" class="modal hidden">
   <div class="comments-card">
     <h3>💬 Комментарии</h3>
@@ -522,49 +531,72 @@
   </div>
 </div>
 
-<!-- PROFILE -->
 <div id="profileModal" class="modal hidden">
-  <div class="profile-card">
+  <div class="profile-card" id="profileCard">
     <h3 id="profileName">—</h3>
     <div class="handle" id="profileHandle">—</div>
     <div class="last-seen" id="profileLastSeen"></div>
     <div class="bio" id="profileBio">—</div>
 
     <button id="btnProfileBlock" class="sec">Заблокировать</button>
+
     <div id="profileMuteSection">
       <label style="font-size:12px;color:var(--muted);">Мут пользователю:</label>
-      <div class="mute-options">
-        <button data-min="50">50 минут</button>
-        <button data-min="60">1 час</button>
-        <button data-min="1440">1 день</button>
-        <button data-min="forever">Навсегда</button>
+      <div class="dur-row">
+        <input id="muteDays" type="number" min="0" placeholder="Дни" />
+        <span>д</span>
+        <input id="muteHours" type="number" min="0" placeholder="Часы" />
+        <span>ч</span>
+        <input id="muteMinutes" type="number" min="0" placeholder="Мин" />
+        <span>мин</span>
       </div>
+      <button id="btnMuteUser" style="background:var(--accent);color:#000;">Замутить</button>
+      <button id="btnUnmuteUser" class="sec">Размутить</button>
     </div>
 
-    <button id="btnProfileDeleteAccount" class="danger hidden" style="margin-top:10px;">Удалить аккаунт</button>
+    <div id="profileBanSection">
+      <label style="font-size:12px;color:var(--muted);">Бан пользователю:</label>
+      <div class="dur-row">
+        <input id="banDays" type="number" min="0" placeholder="Дни" />
+        <span>д</span>
+        <input id="banHours" type="number" min="0" placeholder="Часы" />
+        <span>ч</span>
+        <input id="banMinutes" type="number" min="0" placeholder="Мин" />
+        <span>мин</span>
+      </div>
+      <button id="btnBanUser" style="background:var(--panel4);color:#fff;">Забанить</button>
+      <button id="btnUnbanUser" class="sec">Разбанить</button>
+    </div>
+
+    <div id="godGiveColorSection" class="hidden">
+      <label style="font-size:12px;color:var(--muted);">Выдать цвет ника (подсветка):</label>
+      <input id="giveNickColor" type="color" value="#ff0000" style="width:100%;height:40px;padding:2px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;" />
+      <button id="btnGiveNickColor" style="margin-top:6px;">Выдать цвет</button>
+    </div>
+
     <button id="btnProfileClose" class="sec" style="margin-top:10px;">Закрыть</button>
   </div>
 </div>
 
-<!-- ADMIN -->
 <div id="adminModal" class="modal hidden">
   <div class="modal-card">
     <h3>🛡 Панель администратора</h3>
     <div id="adminList"></div>
-    <button class="sec" id="btnAdminClose">Закрыть</button>
-  </div>
-</div>
 
-<!-- CREATE NEWS -->
-<div id="createNewsModal" class="modal hidden">
-  <div class="modal-card">
-    <h3>📰 Создать новость</h3>
-    <label>Заголовок</label>
-    <input id="newsTitleInput" />
-    <label>Описание</label>
-    <textarea id="newsDescInput"></textarea>
-    <button id="btnNewsCreate">Опубликовать</button>
-    <button class="sec" id="btnNewsCancel">Отмена</button>
+    <h3 style="margin-top:16px;">🚫 Бан по браузеру (устройству)</h3>
+    <label>Длительность блокировки устройства</label>
+    <div class="dur-row">
+      <input id="devBanDays" type="number" min="0" placeholder="Дни" />
+      <span>д</span>
+      <input id="devBanHours" type="number" min="0" placeholder="Часы" />
+      <span>ч</span>
+      <input id="devBanMinutes" type="number" min="0" placeholder="Мин" />
+      <span>мин</span>
+    </div>
+    <button id="btnBanDevice" style="background:var(--panel4);color:#fff;">Забанить это устройство</button>
+    <button id="btnUnbanDevice" class="sec">Разбанить это устройство</button>
+
+    <button class="sec" id="btnAdminClose">Закрыть</button>
   </div>
 </div>
 
@@ -598,6 +630,7 @@ const channelView = $('channelView'), channelTitle = $('channelTitle'), channelS
 const newsView = $('newsView'), newsPosts = $('newsPosts');
 const incomingModal = $('incomingModal'), incomingCaller = $('incomingCaller'), incomingType = $('incomingType');
 const settingsModal = $('settingsModal'), mainTitle = $('mainTitle');
+const adminModal = $('adminModal');
 
 let me = null;
 let usersCache = {};
@@ -622,6 +655,15 @@ let unreadCounts = {};
 let lastMessageTs = {};
 
 const GOD = 'pavel';
+const DEVICE_ID = (() => {
+  let id = localStorage.getItem('wiyouDevice');
+  if (!id) {
+    id = 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('wiyouDevice', id);
+  }
+  return id;
+})();
+
 const iceServers = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
@@ -650,6 +692,44 @@ function fmtLastSeen(ts) {
   return 'был(а) ' + d.toLocaleDateString([], {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
 }
 function isGod(nick) { return nick === GOD; }
+function isMutedNow(userData) {
+  if (!userData) return false;
+  if (isGod(userData.username)) return false;
+  if (userData.muted === true) return true;
+  if (userData.mutedUntil && userData.mutedUntil > Date.now()) return true;
+  return false;
+}
+function isBannedNow(userData) {
+  if (!userData) return false;
+  if (isGod(userData.username)) return false;
+  if (userData.banned === true) return true;
+  if (userData.bannedUntil && userData.bannedUntil > Date.now()) return true;
+  return false;
+}
+function getBanLeftStr(userData) {
+  if (!userData) return '';
+  if (userData.banned === true) return 'навсегда';
+  if (userData.bannedUntil && userData.bannedUntil > Date.now()) {
+    const ms = userData.bannedUntil - Date.now();
+    const d = Math.floor(ms / 86400000);
+    const h = Math.floor((ms % 86400000) / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const parts = [];
+    if (d) parts.push(d + ' дн');
+    if (h) parts.push(h + ' ч');
+    if (m) parts.push(m + ' мин');
+    return parts.join(' ') || 'меньше минуты';
+  }
+  return '';
+}
+
+function parseDur(daysId, hoursId, minutesId) {
+  const d = parseInt($(daysId).value || '0') || 0;
+  const h = parseInt($(hoursId).value || '0') || 0;
+  const m = parseInt($(minutesId).value || '0') || 0;
+  const ms = (d * 86400 + h * 3600 + m * 60) * 1000;
+  return ms;
+}
 
 // ===== ЗВУК =====
 let notifCtx = null;
@@ -711,6 +791,19 @@ $('goLogin').onclick = () => {
   authError.textContent = '';
 };
 
+async function checkDeviceBan() {
+  try {
+    const s = await get(ref(db, `deviceBans/${DEVICE_ID}`));
+    if (s.exists()) {
+      const d = s.val();
+      if (d.until === 'forever' || d.until > Date.now()) {
+        return d;
+      }
+    }
+  } catch(_) {}
+  return null;
+}
+
 // ===== REGISTER =====
 $('btnRegister').onclick = async () => {
   authError.textContent = '';
@@ -721,6 +814,25 @@ $('btnRegister').onclick = async () => {
   if (!/^[a-z0-9_]{3,20}$/.test(username)) return authError.textContent = 'username: 3-20 символов (a-z, 0-9, _)';
   if (pass.length < 4) return authError.textContent = 'Пароль минимум 4 символа';
   try {
+    const devBan = await checkDeviceBan();
+    if (devBan) {
+      let left = '';
+      if (devBan.until === 'forever') left = 'навсегда';
+      else {
+        const ms = devBan.until - Date.now();
+        const d = Math.floor(ms / 86400000);
+        const h = Math.floor((ms % 86400000) / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const parts = [];
+        if (d) parts.push(d + ' дн');
+        if (h) parts.push(h + ' ч');
+        if (m) parts.push(m + ' мин');
+        left = parts.join(' ') || 'меньше минуты';
+      }
+      authError.textContent = 'Вы заблокированы на этом устройстве на ' + left;
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const snap = await get(ref(db, `users/${username}`));
     if (snap.exists()) return authError.textContent = '@username уже занят';
     const hash = await sha256(pass);
@@ -730,7 +842,8 @@ $('btnRegister').onclick = async () => {
     const isAdmin = (username === 'admin');
     await set(ref(db, `users/${username}`), {
       displayName, username, hash, code, online: true, createdAt: Date.now(),
-      lastSeen: Date.now(), blocked: {}, isAdmin, muted: false, banned: false, inCall: false, bio: ''
+      lastSeen: Date.now(), blocked: {}, isAdmin, muted: false, banned: false, inCall: false, bio: '',
+      deviceId: DEVICE_ID, nickColor: '', rgb: false, profileBg: ''
     });
     await set(ref(db, `codes/${code}`), username);
     loginSuccess(username, displayName, code, isAdmin);
@@ -744,10 +857,27 @@ $('btnLogin').onclick = async () => {
   const pass = loginPassword.value;
   if (!username || !pass) return authError.textContent = 'Заполните поля';
   try {
-    // Проверка удалённого аккаунта
+    const devBan = await checkDeviceBan();
+    if (devBan) {
+      let left = '';
+      if (devBan.until === 'forever') left = 'навсегда';
+      else {
+        const ms = devBan.until - Date.now();
+        const d = Math.floor(ms / 86400000);
+        const h = Math.floor((ms % 86400000) / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const parts = [];
+        if (d) parts.push(d + ' дн');
+        if (h) parts.push(h + ' ч');
+        if (m) parts.push(m + ' мин');
+        left = parts.join(' ') || 'меньше минуты';
+      }
+      authError.textContent = 'Вы заблокированы на этом устройстве на ' + left;
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const deletedSnap = await get(ref(db, `deletedUsers/${username}`));
     if (deletedSnap.exists()) {
-      // принудительно разлогин и сообщение на 7 секунд
       localStorage.removeItem('dcUser');
       authError.textContent = 'Ваш аккаунт был удалён';
       setTimeout(() => { authError.textContent = ''; }, 7000);
@@ -756,7 +886,12 @@ $('btnLogin').onclick = async () => {
     const snap = await get(ref(db, `users/${username}`));
     if (!snap.exists()) return authError.textContent = '@username не найден';
     const data = snap.val();
-    if (data.banned) return authError.textContent = 'Аккаунт заблокирован администратором';
+    if (isBannedNow(data)) {
+      const left = getBanLeftStr(data);
+      authError.textContent = 'Пользователь забанен на ' + left;
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const hash = await sha256(pass);
     if (data.hash !== hash) return authError.textContent = 'Неверный пароль';
     loginSuccess(username, data.displayName, data.code, !!data.isAdmin);
@@ -780,6 +915,7 @@ async function loginSuccess(username, displayName, code, isAdmin) {
   try {
     await set(ref(db, `users/${username}/online`), true);
     await set(ref(db, `users/${username}/lastSeen`), Date.now());
+    await set(ref(db, `users/${username}/deviceId`), DEVICE_ID);
     onDisconnect(ref(db, `users/${username}/online`)).set(false);
     onDisconnect(ref(db, `users/${username}/lastSeen`)).set(Date.now());
     onDisconnect(ref(db, `users/${username}/inCall`)).set(false);
@@ -791,7 +927,28 @@ async function loginSuccess(username, displayName, code, isAdmin) {
   listenBlocked();
   loadUnread();
   loadNews();
+  listenSelfStatus();
   listenDeleted();
+}
+
+// если текущего пользователя забанили/замутили — выкидываем/сообщаем
+function listenSelfStatus() {
+  if (!me) return;
+  onValue(ref(db, `users/${me.username}`), (snap) => {
+    if (!snap.exists()) return;
+    const d = snap.val();
+    if (isBannedNow(d)) {
+      const left = getBanLeftStr(d);
+      localStorage.removeItem('dcUser');
+      authScreen.classList.remove('hidden');
+      appScreen.classList.add('hidden');
+      loginPage.classList.remove('hidden');
+      registerPage.classList.add('hidden');
+      authError.textContent = 'Пользователь забанен на ' + left;
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      hangupAll();
+    }
+  });
 }
 
 $('btnLogout').onclick = async () => {
@@ -808,6 +965,26 @@ window.addEventListener('load', async () => {
   const saved = localStorage.getItem('dcUser');
   if (!saved) return;
   try {
+    const devBan = await checkDeviceBan();
+    if (devBan) {
+      localStorage.removeItem('dcUser');
+      let left = '';
+      if (devBan.until === 'forever') left = 'навсегда';
+      else {
+        const ms = devBan.until - Date.now();
+        const d = Math.floor(ms / 86400000);
+        const h = Math.floor((ms % 86400000) / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const parts = [];
+        if (d) parts.push(d + ' дн');
+        if (h) parts.push(h + ' ч');
+        if (m) parts.push(m + ' мин');
+        left = parts.join(' ') || 'меньше минуты';
+      }
+      authError.textContent = 'Вы заблокированы на этом устройстве на ' + left;
+      setTimeout(() => { authError.textContent = ''; }, 7000);
+      return;
+    }
     const deletedSnap = await get(ref(db, `deletedUsers/${saved}`));
     if (deletedSnap.exists()) {
       localStorage.removeItem('dcUser');
@@ -818,12 +995,18 @@ window.addEventListener('load', async () => {
     const snap = await get(ref(db, `users/${saved}`));
     if (snap.exists()) {
       const d = snap.val();
-      if (!d.banned) loginSuccess(saved, d.displayName, d.code, !!d.isAdmin);
+      if (isBannedNow(d)) {
+        const left = getBanLeftStr(d);
+        localStorage.removeItem('dcUser');
+        authError.textContent = 'Пользователь забанен на ' + left;
+        setTimeout(() => { authError.textContent = ''; }, 7000);
+        return;
+      }
+      loginSuccess(saved, d.displayName, d.code, !!d.isAdmin);
     }
   } catch(_) {}
 });
 
-// проверка, не удалили ли текущего пользователя, пока он онлайн
 function listenDeleted() {
   if (!me) return;
   onValue(ref(db, `deletedUsers/${me.username}`), (snap) => {
@@ -845,16 +1028,18 @@ function loadUsers() {
   onValue(ref(db, 'users'), (snap) => {
     usersCache = snap.val() || {};
     renderUsers();
-    if (!$('adminModal').classList.contains('hidden')) renderAdminList();
+    if (!adminModal.classList.contains('hidden')) renderAdminList();
     if (currentProfileUser) refreshProfile(currentProfileUser);
   });
 }
 
-function isMutedNow(userData) {
-  if (!userData) return false;
-  if (userData.muted === true) return true;
-  if (userData.mutedUntil && userData.mutedUntil > Date.now()) return true;
-  return false;
+function getNickStyle(username, data) {
+  if (!data) return { text: username, style: {} };
+  if (isBannedNow(data)) return { text: username, style: { color: '#ff3b3b' } };
+  if (isMutedNow(data)) return { text: username, style: { color: '#ffd400' } };
+  if (data.rgb) return { text: username, className: 'rgb-nick' };
+  if (data.nickColor) return { text: username, style: { color: data.nickColor } };
+  return { text: username, style: {} };
 }
 
 function renderUsers() {
@@ -870,6 +1055,7 @@ function renderUsers() {
     const iBlockedHim = !!myBlocked[username];
     const heBlockedMe = !!blockedMe[username];
     const muted = isMutedNow(data);
+    const banned = isBannedNow(data);
     const god = isGod(username);
 
     const li = document.createElement('div');
@@ -877,7 +1063,7 @@ function renderUsers() {
 
     const left = document.createElement('div');
     left.className = 'user-left';
-    left.onclick = () => openProfile(username);
+    left.onclick = () => openChat(username); // КЛИК В МЕНЮ = ЧАТ
 
     const dot = document.createElement('span');
     dot.className = 'dot ' + (online ? 'online' : 'offline');
@@ -892,7 +1078,10 @@ function renderUsers() {
     info.style.minWidth = '0';
     const nm = document.createElement('div');
     nm.className = 'user-name';
-    nm.textContent = (data.displayName || username) + (data.isAdmin ? ' 🛡' : '') + (muted ? ' 🔇' : '') + (god ? ' 👑' : '');
+    const ns = getNickStyle(username, data);
+    if (ns.className) nm.classList.add(ns.className);
+    if (ns.style) Object.assign(nm.style, ns.style);
+    nm.textContent = (data.displayName || username) + (data.isAdmin ? ' 🛡' : '') + (muted ? ' 🔇' : '') + (banned ? ' ⛔' : '') + (god ? ' 👑' : '');
     info.appendChild(nm);
     const hd = document.createElement('div');
     hd.className = 'user-handle';
@@ -994,9 +1183,6 @@ function loadUnread() {
 function chatId(a,b) { return [a,b].sort().join('__'); }
 
 function openChat(username) {
-  if (isGod(username)) {
-    // можно, но нельзя блокировать
-  }
   currentChatWith = username;
   currentChannelId = null;
   chatPanel.classList.remove('hidden');
@@ -1006,6 +1192,7 @@ function openChat(username) {
   emptyText.classList.add('hidden');
   const u = usersCache[username] || {};
   chatWithName.textContent = (u.displayName || username) + ' (@' + username + ')';
+  chatWithName.onclick = () => openProfile(username); // КЛИК В ШАПКЕ ЧАТА = ПРОФИЛЬ
   mainTitle.textContent = 'Чат с @' + username;
   if (window.innerWidth <= 820) sidebar.classList.remove('open');
   updateBlockButton();
@@ -1151,7 +1338,8 @@ async function sendMessage(text, fileData) {
   if (myBlocked[currentChatWith]) return alert('Ты заблокировал пользователя');
   if (blockedMe[currentChatWith]) return alert('Пользователь заблокировал тебя');
   const meData = usersCache[me.username] || {};
-  if (isMutedNow(meData)) return alert('Ты в муте');
+  if (isMutedNow(meData)) return alert('Ты в муте — не можешь писать');
+  if (isBannedNow(meData)) return alert('Ты забанен');
   const cid = chatId(me.username, currentChatWith);
   const msg = { from: me.username, to: currentChatWith, ts: Date.now(), read: false };
   if (text) msg.text = text;
@@ -1312,6 +1500,7 @@ async function startCall(peerNick) {
   if (myBlocked[peerNick] || blockedMe[peerNick]) return alert('Заблокировано');
   const meData = usersCache[me.username] || {};
   if (isMutedNow(meData)) return alert('Ты в муте');
+  if (isBannedNow(meData)) return alert('Ты забанен');
   try {
     await initMedia();
     currentCallId = push(ref(db, 'calls')).key;
@@ -1457,6 +1646,14 @@ function openMyProfile() {
   $('myUsername').value = me.username;
   $('myBio').value = u.bio || '';
   $('myNewPassword').value = '';
+  if (isGod(me.username)) {
+    $('godCustomizeSection').classList.remove('hidden');
+    $('godProfileBg').value = u.profileBg || '#141414';
+    $('godNickColor').value = u.nickColor || '#ffffff';
+    $('godRgb').checked = !!u.rgb;
+  } else {
+    $('godCustomizeSection').classList.add('hidden');
+  }
   $('myProfileModal').classList.remove('hidden');
 }
 
@@ -1477,10 +1674,7 @@ $('btnSaveProfile').onclick = async () => {
         const hash = await sha256(newPass);
         await update(ref(db, `users/${newUsername}`), { hash });
       }
-      // коды: перепривязать
-      if (oldData.code) {
-        await set(ref(db, `codes/${oldData.code}`), newUsername);
-      }
+      if (oldData.code) await set(ref(db, `codes/${oldData.code}`), newUsername);
       await remove(ref(db, `users/${me.username}`));
       me.username = newUsername;
       localStorage.setItem('dcUser', newUsername);
@@ -1496,6 +1690,16 @@ $('btnSaveProfile').onclick = async () => {
     $('myProfileModal').classList.add('hidden');
     alert('Профиль сохранён');
   } catch(e) { alert('Ошибка: ' + e.message); }
+};
+
+$('btnSaveGod').onclick = async () => {
+  if (!isGod(me.username)) return;
+  const bg = $('godProfileBg').value;
+  const nc = $('godNickColor').value;
+  const rgb = $('godRgb').checked;
+  await update(ref(db, `users/${me.username}`), { profileBg: bg, nickColor: nc, rgb });
+  alert('Стиль сохранён');
+  $('myProfileModal').classList.add('hidden');
 };
 
 // ===== CHANNELS =====
@@ -1724,6 +1928,7 @@ $('btnCommentSend').onclick = async () => {
   const t = input.value.trim(); if (!t) return;
   const meData = usersCache[me.username] || {};
   if (isMutedNow(meData) && !isGod(me.username)) return alert('Ты в муте');
+  if (isBannedNow(meData) && !isGod(me.username)) return alert('Ты забанен');
   const ch = channelsCache[currentPostChannel] || {};
   if (ch.bannedComments && ch.bannedComments[me.username] && !isGod(me.username)) return alert('Комментарии для тебя отключены');
   await push(ref(db, `channels/${currentPostChannel}/posts/${currentPostId}/comments`), { author: me.username, text: t, ts: Date.now() });
@@ -1813,8 +2018,6 @@ function openNews() {
   emptyText.classList.add('hidden');
   newsView.classList.remove('hidden');
   mainTitle.textContent = 'Новости';
-  if (isGod(me.username)) $('newsPostRow').classList.remove('hidden');
-  else $('newsPostRow').classList.add('hidden');
   loadNewsPosts();
 }
 
@@ -1893,7 +2096,6 @@ function renderNews(n) {
 }
 
 function loadNews() {
-  // просто подгрузка для бейджа/при открытии вкладки
   onValue(ref(db, 'news'), () => {});
 }
 
@@ -1907,31 +2109,43 @@ function openProfile(username) {
   $('profileLastSeen').textContent = u.online ? 'в сети' : fmtLastSeen(u.lastSeen);
   $('profileBio').textContent = u.bio || 'Описание не указано';
 
+  // фон профиля
+  const card = $('profileCard');
+  if (u.profileBg) card.style.background = u.profileBg;
+  else card.style.background = 'var(--panel)';
+
+  // цвет ника в заголовке профиля
+  const pname = $('profileName');
+  pname.className = '';
+  pname.style.color = '';
+  if (u.rgb) pname.classList.add('rgb-nick');
+  else if (u.nickColor) pname.style.color = u.nickColor;
+
   const blockBtn = $('btnProfileBlock');
   const muteSection = $('profileMuteSection');
-  const delBtn = $('btnProfileDeleteAccount');
+  const banSection = $('profileBanSection');
+  const godGive = $('godGiveColorSection');
 
-  if (isGod(username)) {
+  const amGod = isGod(me.username);
+  const targetGod = isGod(username);
+  const isMe = username === me.username;
+
+  if (targetGod || isMe) {
     blockBtn.style.display = 'none';
     muteSection.style.display = 'none';
-    delBtn.classList.add('hidden');
-  } else if (username === me.username) {
-    blockBtn.style.display = 'none';
-    muteSection.style.display = 'none';
-    delBtn.classList.add('hidden');
+    banSection.style.display = 'none';
+    godGive.classList.add('hidden');
   } else {
     blockBtn.style.display = 'block';
     muteSection.style.display = 'block';
-    if (isGod(me.username)) {
-      delBtn.classList.remove('hidden');
-      delBtn.onclick = async () => {
-        if (!confirm('Удалить аккаунт @' + username + '?')) return;
-        await deleteUserAccount(username);
-        $('profileModal').classList.add('hidden');
-      };
+    banSection.style.display = 'block';
+
+    if (amGod) {
+      godGive.classList.remove('hidden');
     } else {
-      delBtn.classList.add('hidden');
+      godGive.classList.add('hidden');
     }
+
     if (myBlocked[username]) {
       blockBtn.textContent = 'Разблокировать';
       blockBtn.style.background = 'var(--accent)';
@@ -1940,22 +2154,6 @@ function openProfile(username) {
       blockBtn.textContent = 'Заблокировать';
       blockBtn.style.background = 'var(--panel3)';
       blockBtn.style.color = 'var(--text)';
-    }
-
-    const muteBtns = document.querySelectorAll('#profileMuteSection .mute-options button');
-    muteBtns.forEach(b => { b.classList.remove('active'); b.style.background = 'var(--panel3)'; b.style.color = 'var(--text)'; });
-    const until = u.mutedUntil;
-    if (u.muted === true) {
-      const f = document.querySelector('#profileMuteSection button[data-min="forever"]');
-      if (f) { f.classList.add('active'); f.style.background = 'var(--accent)'; f.style.color = '#000'; }
-    } else if (until && until > Date.now()) {
-      const minsLeft = Math.round((until - Date.now()) / 60000);
-      muteBtns.forEach(b => {
-        const m = b.dataset.min;
-        if (m !== 'forever' && Math.abs(parseInt(m) - minsLeft) <= 3) {
-          b.classList.add('active'); b.style.background = 'var(--accent)'; b.style.color = '#000';
-        }
-      });
     }
   }
   $('profileModal').classList.remove('hidden');
@@ -1972,9 +2170,7 @@ function refreshProfile(username) {
 async function deleteUserAccount(username) {
   if (isGod(username)) return alert('Нельзя удалить @pavel');
   const u = usersCache[username] || {};
-  // помечаем как удалённого
   await set(ref(db, `deletedUsers/${username}`), true);
-  // удаляем аккаунт, код
   await remove(ref(db, `users/${username}`));
   if (u.code) await remove(ref(db, `codes/${u.code}`));
 }
@@ -1985,24 +2181,55 @@ $('btnProfileBlock').onclick = async () => {
   await toggleBlock(currentProfileUser);
   openProfile(currentProfileUser);
 };
-document.querySelectorAll('#profileMuteSection .mute-options button').forEach(btn => {
-  btn.onclick = async () => {
-    if (!currentProfileUser) return;
-    if (isGod(currentProfileUser)) return alert('Нельзя замутить @pavel');
-    const min = btn.dataset.min;
-    if (min === 'forever') {
-      await update(ref(db, `users/${currentProfileUser}`), { muted: true, mutedUntil: null });
-    } else {
-      const until = Date.now() + parseInt(min) * 60000;
-      await update(ref(db, `users/${currentProfileUser}`), { muted: false, mutedUntil: until });
-    }
-    openProfile(currentProfileUser);
-  };
-});
+
+// мут
+$('btnMuteUser').onclick = async () => {
+  if (!currentProfileUser) return;
+  if (isGod(currentProfileUser)) return alert('Нельзя замутить @pavel');
+  const ms = parseDur('muteDays', 'muteHours', 'muteMinutes');
+  if (ms <= 0) return alert('Укажи длительность');
+  await update(ref(db, `users/${currentProfileUser}`), { muted: false, mutedUntil: Date.now() + ms });
+  alert('Мут выдан');
+  openProfile(currentProfileUser);
+};
+$('btnUnmuteUser').onclick = async () => {
+  if (!currentProfileUser) return;
+  await update(ref(db, `users/${currentProfileUser}`), { muted: false, mutedUntil: null });
+  alert('Мут снят');
+  openProfile(currentProfileUser);
+};
+
+// бан
+$('btnBanUser').onclick = async () => {
+  if (!currentProfileUser) return;
+  if (isGod(currentProfileUser)) return alert('Нельзя забанить @pavel');
+  const ms = parseDur('banDays', 'banHours', 'banMinutes');
+  if (ms <= 0) return alert('Укажи длительность');
+  await update(ref(db, `users/${currentProfileUser}`), { banned: false, bannedUntil: Date.now() + ms });
+  alert('Бан выдан');
+  openProfile(currentProfileUser);
+};
+$('btnUnbanUser').onclick = async () => {
+  if (!currentProfileUser) return;
+  await update(ref(db, `users/${currentProfileUser}`), { banned: false, bannedUntil: null });
+  alert('Бан снят');
+  openProfile(currentProfileUser);
+};
+
+// pavel выдаёт цвет ника
+$('btnGiveNickColor').onclick = async () => {
+  if (!isGod(me.username)) return alert('Только @pavel');
+  if (!currentProfileUser) return;
+  if (isGod(currentProfileUser)) return alert('Нельзя менять стиль @pavel так');
+  const color = $('giveNickColor').value;
+  await update(ref(db, `users/${currentProfileUser}`), { nickColor: color, rgb: false });
+  alert('Цвет ника выдан');
+  openProfile(currentProfileUser);
+};
 
 // ===== ADMIN =====
-$('btnAdmin').onclick = () => { renderAdminList(); $('adminModal').classList.remove('hidden'); };
-$('btnAdminClose').onclick = () => $('adminModal').classList.add('hidden');
+$('btnAdmin').onclick = () => { renderAdminList(); adminModal.classList.remove('hidden'); };
+$('btnAdminClose').onclick = () => adminModal.classList.add('hidden');
 
 function renderAdminList() {
   const box = $('adminList'); box.innerHTML = '';
@@ -2011,7 +2238,7 @@ function renderAdminList() {
     const row = document.createElement('div');
     row.className = 'admin-row';
     const left = document.createElement('div');
-    left.textContent = (d.displayName || u) + ' (@' + u + ')' + (isMutedNow(d) ? ' [мут]' : '') + (d.banned ? ' [бан]' : '');
+    left.textContent = (d.displayName || u) + ' (@' + u + ')' + (isMutedNow(d) ? ' [мут]' : '') + (isBannedNow(d) ? ' [бан]' : '');
     const right = document.createElement('div');
     right.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap';
     if (isGod(u)) {
@@ -2020,28 +2247,26 @@ function renderAdminList() {
       lock.style.cssText = 'font-size:11px;color:var(--muted)';
       right.appendChild(lock);
     } else if (isGod(me.username) || me.isAdmin) {
+      const m = document.createElement('button');
+      m.textContent = 'Мут навсегда';
+      m.onclick = async () => await update(ref(db, `users/${u}`), { muted: true, mutedUntil: null });
+      right.appendChild(m);
       if (!isMutedNow(d)) {
-        const m = document.createElement('button');
-        m.className = 'mute'; m.textContent = 'Мут';
-        m.onclick = async () => await update(ref(db, `users/${u}`), { muted: true, mutedUntil: null });
-        right.appendChild(m);
+        // оставляем только размутить если уже в муте
       } else {
-        const m = document.createElement('button');
-        m.className = 'unmute'; m.textContent = 'Снять мут';
-        m.onclick = async () => await update(ref(db, `users/${u}`), { muted: false, mutedUntil: null });
-        right.appendChild(m);
+        const um = document.createElement('button');
+        um.textContent = 'Размутить';
+        um.onclick = async () => await update(ref(db, `users/${u}`), { muted: false, mutedUntil: null });
+        right.appendChild(um);
       }
-      if (!d.banned) {
-        const b = document.createElement('button');
-        b.textContent = 'Бан';
-        b.onclick = async () => await update(ref(db, `users/${u}`), { banned: true });
-        right.appendChild(b);
-      } else {
-        const b = document.createElement('button');
-        b.className = 'unmute'; b.textContent = 'Разбанить';
-        b.onclick = async () => await update(ref(db, `users/${u}`), { banned: false });
-        right.appendChild(b);
-      }
+      const b = document.createElement('button');
+      b.textContent = 'Бан навсегда';
+      b.onclick = async () => await update(ref(db, `users/${u}`), { banned: true, bannedUntil: null });
+      right.appendChild(b);
+      const ub = document.createElement('button');
+      ub.textContent = 'Разбанить';
+      ub.onclick = async () => await update(ref(db, `users/${u}`), { banned: false, bannedUntil: null });
+      right.appendChild(ub);
       const del = document.createElement('button');
       del.textContent = 'Удалить акк';
       del.onclick = async () => {
@@ -2054,6 +2279,23 @@ function renderAdminList() {
     box.appendChild(row);
   }
 }
+
+// бан по браузеру
+$('btnBanDevice').onclick = async () => {
+  if (!isGod(me.username) && !me.isAdmin) return alert('Нет прав');
+  const ms = parseDur('devBanDays', 'devBanHours', 'devBanMinutes');
+  if (ms <= 0) return alert('Укажи длительность');
+  await set(ref(db, `deviceBans/${DEVICE_ID}`), { until: Date.now() + ms, by: me.username });
+  alert('Устройство забанено. Текущий аккаунт выйдет.');
+  // сразу разлогинить всех с этого устройства
+  localStorage.removeItem('dcUser');
+  location.reload();
+};
+$('btnUnbanDevice').onclick = async () => {
+  if (!isGod(me.username) && !me.isAdmin) return alert('Нет прав');
+  await remove(ref(db, `deviceBans/${DEVICE_ID}`));
+  alert('Устройство разбанено');
+};
 
 // ===== MOBILE MENU =====
 menuBtn.onclick = () => sidebar.classList.toggle('open');
