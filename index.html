@@ -16,23 +16,125 @@
     align-items: center;
     justify-content: center;
     text-align: center;
+    overflow: hidden;
+  }
+  .container {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: appear 2.2s ease forwards;
   }
   .closed {
-    font-size: 28px;
+    font-size: clamp(26px, 6vw, 42px);
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.25);
   }
-  .sub {
-    margin-top: 12px;
-    font-size: 14px;
-    color: #aaa;
+  .date {
+    font-size: clamp(14px, 3.5vw, 20px);
+    color: #bbb;
+    letter-spacing: 3px;
+    opacity: 0;
+    animation: dateIn 1.8s ease 1.6s forwards;
+  }
+  @keyframes appear {
+    0% { opacity: 0; transform: translateY(24px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dateIn {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 </style>
 </head>
 <body>
-  <div>
+  <div class="container">
     <div class="closed">Проект закрыт</div>
-    <div class="sub">WiYou</div>
+    <div class="date">29.12.2026</div>
   </div>
+
+  <script>
+    // Приятный мягкий ambient на фоне через Web Audio API
+    let audioCtx, masterGain, started = false;
+
+    function startAmbient() {
+      if (started) return;
+      started = true;
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.18;
+      masterGain.connect(audioCtx.destination);
+
+      // Мягкий низкий пад
+      function makePad(freq, type, vol, detune) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.detune.value = detune || 0;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+        filter.Q.value = 0.7;
+
+        gain.gain.value = vol;
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start();
+        return { osc, gain };
+      }
+
+      // Основные тона
+      makePad(110, 'sine', 0.35, 0);
+      makePad(165, 'sine', 0.22, 4);
+      makePad(220, 'triangle', 0.12, -3);
+      makePad(330, 'sine', 0.08, 6);
+
+      // Лёгкий шум для атмосферы
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.015;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'lowpass';
+      noiseFilter.frequency.value = 400;
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.4;
+
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(masterGain);
+      noise.start();
+
+      // Плавное появление громкости
+      masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 3);
+    }
+
+    // Запуск музыки при первом взаимодействии (требование браузеров)
+    document.body.addEventListener('click', startAmbient, { once: true });
+    document.body.addEventListener('touchstart', startAmbient, { once: true });
+    document.body.addEventListener('keydown', startAmbient, { once: true });
+
+    // Попытка автозапуска (может не сработать без жеста)
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        try { startAmbient(); } catch(e) {}
+      }, 400);
+    });
+  </script>
 </body>
 </html>
